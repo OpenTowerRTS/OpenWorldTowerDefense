@@ -17,6 +17,7 @@ public static class ComponentRegistry
         typeof(GridOccupancyRequest),
         typeof(BuildingComponent),
         typeof(StatComponent),
-        typeof(PathFindingRequest)
+        typeof(PathFindingRequest),
+        typeof(EntityInfoComponent)
     };
 }
