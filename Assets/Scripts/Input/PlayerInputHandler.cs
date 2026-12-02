@@ -10,6 +10,9 @@ public class PlayerInputHandler : MonoBehaviour
     // Explicitly use Unity's namespace to avoid the naming collision (Fixes CS1061 and UNT0014)
     private UnityEngine.InputSystem.PlayerInput _playerInput;
     private InputAction _moveAction;
+    
+    // NEW: We declare the variable here so the whole script can see it
+    private bool isPointerOverUI; 
 
     public enum InputMode
     {
@@ -27,6 +30,12 @@ public class PlayerInputHandler : MonoBehaviour
 
     private void Update()
     {
+        // NEW: We safely check the UI status every frame in the main Update loop
+        if (EventSystem.current != null)
+        {
+            isPointerOverUI = EventSystem.current.IsPointerOverGameObject();
+        }
+
         Vector2 totalPan = _moveAction.ReadValue<Vector2>();
 
         if (Keyboard.current != null && !Keyboard.current.altKey.isPressed && Camera.main != null)
@@ -78,8 +87,8 @@ public class PlayerInputHandler : MonoBehaviour
     {
         if (context.performed)
         {
-            // If it is a UI click, ignore and let UI handle input
-            if (EventSystem.current.IsPointerOverGameObject())
+            // NEW: We now use our safely updated variable instead of checking the EventSystem directly!
+            if (isPointerOverUI) 
             {
                 return;
             }
