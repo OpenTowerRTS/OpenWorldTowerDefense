@@ -24,15 +24,15 @@ public class StatInfoPanel : MonoBehaviour
 
     private void Awake()
     {
-        if (Instance == null) 
+        if (Instance == null)
         {
             Instance = this;
         }
-        else 
+        else
         {
             Destroy(gameObject);
         }
-        
+
         HidePanel(); // Make sure it starts hidden!
     }
 

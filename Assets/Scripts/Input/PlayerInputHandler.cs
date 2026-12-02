@@ -10,9 +10,9 @@ public class PlayerInputHandler : MonoBehaviour
     // Explicitly use Unity's namespace to avoid the naming collision (Fixes CS1061 and UNT0014)
     private UnityEngine.InputSystem.PlayerInput _playerInput;
     private InputAction _moveAction;
-    
+
     // NEW: We declare the variable here so the whole script can see it
-    private bool isPointerOverUI; 
+    private bool isPointerOverUI;
 
     public enum InputMode
     {
@@ -42,6 +42,9 @@ public class PlayerInputHandler : MonoBehaviour
         {
             Vector2 mousePos = Mouse.current.position.ReadValue();
             float edgeSize = 25f; // Fixed physical pixel size
+
+            // TanoVip123 PR Fix: Removed the unnecessary screen bounds wrapper.
+            // A simple threshold check is sufficient.
 
             if (mousePos.x < edgeSize)
             {
@@ -85,7 +88,7 @@ public class PlayerInputHandler : MonoBehaviour
         if (context.performed)
         {
             // NEW: We now use our safely updated variable instead of checking the EventSystem directly!
-            if (isPointerOverUI) 
+            if (isPointerOverUI)
             {
                 return;
             }
@@ -144,13 +147,12 @@ public class PlayerInputHandler : MonoBehaviour
         {
             GameBootstrap.World.Commands.AddCommand(new SelectCommand(entityView.EntityID));
         }
-        // simple move command first. Will have to check if the hit point is on a walkable area or not.
-        else if (GameBootstrap.World.selectedEntities.Count > 0)
+        else
         {
             Vector3 worldPosition = Camera.main.ScreenToWorldPoint(mousePosition);
             Vector3 targetPosition = new(worldPosition.x, worldPosition.y, 0);
             GameBootstrap.World.Commands.AddCommand(new MoveCommand(GameBootstrap.World.selectedEntities, targetPosition));
-            Debug.Log($"Added MoveCommand for selected entities to move to position: {targetPosition} for entities: {string.Join(", ", GameBootstrap.World.selectedEntities)}");
+            Debug.Log($"Added MoveCommand for selected entities to move to position: {targetPosition}");
         }
     }
     public void RightClick(InputAction.CallbackContext context)
