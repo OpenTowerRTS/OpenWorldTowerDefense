@@ -1,0 +1,19 @@
+# Keep Gemini out of build output and binaries (mirrors .claude/settings.json deny list)
+Library/
+Temp/
+Logs/
+obj/
+CoverageResults/
+UserSettings/
+tools/.cache/
+*.png
+*.jpg
+*.psd
+*.psb
+*.aseprite
+*.fbx
+*.wav
+*.mp3
+*.ogg
+*.dll
+*.jar
