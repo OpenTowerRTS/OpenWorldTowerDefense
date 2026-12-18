@@ -1,0 +1,27 @@
+---
+id: CONV-rule-log
+type: convention
+status: accepted
+summary: Log of every agent rule added or removed, with the failure that triggered it.
+---
+
+# Rule log
+
+Append one row per rule added, changed or removed (capture-rule skill). Rules without a real trigger
+are candidates for pruning.
+
+| Date | Change | Rule (short) | Lives in | Trigger and evidence |
+|---|---|---|---|---|
+| 2026-12-15 | added | Initial rule set | AGENTS.md, docs/conventions/* | Workflow setup (ADR-001) |
+| 2026-12-17 | added | Talk plainly; never refer to something by ID alone | AGENTS.md -> Talking to the human | Human asked for personable, readable replies without bare IDs like "question Q123" |
+| 2026-12-17 | changed | Delete replaced documents instead of marking them superseded | doc-sync skill, ADR template, `build_index.py --check` | Human: superseded docs make the docs folder confusing to read |
+| 2026-12-17 | changed | Components may represent state; one owning system each; list allowed combinations | coding.md -> Design preferences (ADR-004) | Human rejected "no add/remove components as state"; the unit-drift bug (#44) is an unchecked invalid combination |
+| 2026-12-17 | added | Systems receive services when created; no static service reads | coding.md -> Design preferences (ADR-005) | Cancel goes through a static field while queries use the injected path finder (#48) |
+| 2026-12-17 | added | Only physics on FixedUpdate | coding.md -> Design preferences (ADR-003) | Human decision; cross-clock command buffer race |
+| 2026-12-17 | added | Docs index check runs in CI | .github/workflows/unity-ci.yml | Human approved; docs and specs must never drift |
+| 2026-12-17 | added | Comments say why, never history; as few as possible; self-explanatory code | AGENTS.md hard rule 6, coding.md -> Comments | Human preference |
+| 2026-12-17 | added | Build small components and utilities, then combine them | AGENTS.md hard rule 6, coding.md -> Design preferences | Human preference: reuse of small pieces |
+| 2026-12-17 | changed | doc-sync checks issue-linked Gaps/Planned, ADR compliance, page statuses; IDs described in reports | .agents/skills/doc-sync | Review of the skill after the docs restructure |
+| 2026-12-17 | changed | capture-rule: human-stated rules count as evidence; ADR and engineering homes; ask before logging | .agents/skills/capture-rule | Review of the skill |
+| 2026-12-17 | changed | tla-verify: verified only after human review; liveness properties need fairness | .agents/skills/tla-verify | Review of the skill |
+| 2026-12-17 | added | Tests allow a one-tick delay after removals; tla.md liveness naming and fairness | testing.md, tla.md | Review of conventions after ADR-004 and the tla-verify update |

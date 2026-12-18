@@ -76,3 +76,12 @@ crashlytics-build.properties
 # Temporary auto-generated Android Assets
 /[Aa]ssets/[Ss]treamingAssets/aa.meta
 /[Aa]ssets/[Ss]treamingAssets/aa/*
+
+# Agent tooling
+/tools/.cache/
+/.claude/skills/
+/.claude/settings.local.json
+__pycache__/
+
+# Personal working notes (not shared)
+/notes/
