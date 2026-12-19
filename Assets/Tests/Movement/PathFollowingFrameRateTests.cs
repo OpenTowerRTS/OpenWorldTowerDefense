@@ -48,8 +48,8 @@ namespace Game.Tests.Movement
                 while (physicsClock >= PhysicsStep)
                 {
                     physicsClock -= PhysicsStep;
-                    Vector3 velocity = _world.GetComponentFromEntity<MovementComponent>(_entity).CurrSpeed;
-                    _unit.transform.position += velocity * PhysicsStep;
+                    Vector2 velocity = _world.GetComponentFromEntity<MovementComponent>(_entity).CurrSpeed;
+                    _unit.transform.position += (Vector3)(velocity * PhysicsStep);
                 }
                 _world.Update(frameTime);
             }
@@ -60,6 +60,38 @@ namespace Game.Tests.Movement
             Assert.That(_world.TryGetComponentFromEntity(_entity, out MovementTargetComponent _), Is.False, "still has a movement target");
             Assert.That(Vector3.Distance(_unit.transform.position, Target), Is.LessThan(0.2f));
             Assert.That(_world.GetComponentFromEntity<MovementComponent>(_entity).CurrSpeed, Is.EqualTo(Vector3.zero));
+        }
+
+        // A path's first point is the start snapped onto the navigation mesh, so it can sit a little off
+        // the unit, even across the direction of travel.
+        [TestCase(60f, 0.03f)]
+        [TestCase(350f, 0.03f)]
+        [TestCase(350f, 0.01f)]
+        [TestCase(1000f, 0.03f)]
+        public void UnitStartingSlightlyOffThePath_ReachesTargetAndStops(float framesPerSecond, float offset)
+        {
+            ref PathComponent path = ref _world.GetComponentFromEntity<PathComponent>(_entity);
+            path.PathPoints = new[] { new Vector3(0f, offset, 0f), new Vector3(2f, 0f, 0f), Target };
+
+            Run(framesPerSecond, seconds: 4f);
+
+            AssertArrivedAndStopped();
+        }
+
+        // The navigation mesh returns points at a small depth (z) while units sit at z = 0, and 2D physics
+        // never moves a unit in z.
+        [TestCase(60f)]
+        [TestCase(350f)]
+        [TestCase(1000f)]
+        public void PathPointsAtADifferentDepth_UnitReachesTargetAndStops(float framesPerSecond)
+        {
+            const float depth = -0.0417f;
+            ref PathComponent path = ref _world.GetComponentFromEntity<PathComponent>(_entity);
+            path.PathPoints = new[] { new Vector3(0f, 0f, depth), new Vector3(2f, 0f, depth), new Vector3(Target.x, Target.y, depth) };
+
+            Run(framesPerSecond, seconds: 4f);
+
+            AssertArrivedAndStopped();
         }
 
         [TestCase(30f)]
