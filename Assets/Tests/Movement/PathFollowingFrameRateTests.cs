@@ -1,0 +1,77 @@
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Game.Tests.Movement
+{
+    // Physics moves a unit only on physics ticks, while movement logic runs every frame. These tests drive
+    // both clocks by hand and stand in for physics by moving the transform by velocity * physics step.
+    public class PathFollowingFrameRateTests
+    {
+        private const float PhysicsStep = 0.02f;
+        private const float Speed = 3f;
+        private static readonly Vector3 Target = new(4f, 0f, 0f);
+
+        private World _world;
+        private GameObject _unit;
+        private EntityID _entity;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _world = new World();
+            _world.Initialize();
+            _unit = new GameObject("unit");
+            _entity = _world.RegisterEntity(_unit);
+
+            PathFollowingSystem pathFollowing = new();
+            pathFollowing.Initialize(_world);
+            MovementResolutionSystem movementResolution = new();
+            movementResolution.Initialize(_world);
+            _world.Phases[World.EWorldPhase.EventProcessing].AddSystem(pathFollowing);
+            _world.Phases[World.EWorldPhase.EventProcessing].AddSystem(movementResolution);
+
+            _world.AddComponentToEntity(_entity, new MovementComponent(Speed, 0.1f));
+            _world.AddComponentToEntity(_entity, new MovementTargetComponent(Target));
+            _world.AddComponentToEntity(_entity, new PathComponent(new[] { Vector3.zero, new Vector3(2f, 0f, 0f), Target }, 0));
+        }
+
+        [TearDown]
+        public void TearDown() => Object.DestroyImmediate(_unit);
+
+        private void Run(float framesPerSecond, float seconds)
+        {
+            float frameTime = 1f / framesPerSecond;
+            float physicsClock = 0f;
+            for (float time = 0f; time < seconds; time += frameTime)
+            {
+                physicsClock += frameTime;
+                while (physicsClock >= PhysicsStep)
+                {
+                    physicsClock -= PhysicsStep;
+                    Vector3 velocity = _world.GetComponentFromEntity<MovementComponent>(_entity).CurrSpeed;
+                    _unit.transform.position += velocity * PhysicsStep;
+                }
+                _world.Update(frameTime);
+            }
+        }
+
+        private void AssertArrivedAndStopped()
+        {
+            Assert.That(_world.TryGetComponentFromEntity(_entity, out MovementTargetComponent _), Is.False, "still has a movement target");
+            Assert.That(Vector3.Distance(_unit.transform.position, Target), Is.LessThan(0.2f));
+            Assert.That(_world.GetComponentFromEntity<MovementComponent>(_entity).CurrSpeed, Is.EqualTo(Vector3.zero));
+        }
+
+        [TestCase(30f)]
+        [TestCase(60f)]
+        [TestCase(144f)]
+        [TestCase(350f)]
+        [TestCase(1000f)]
+        public void UnitReachesTargetAndStops_AtAnyFrameRate(float framesPerSecond)
+        {
+            Run(framesPerSecond, seconds: 4f);
+
+            AssertArrivedAndStopped();
+        }
+    }
+}
