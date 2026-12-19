@@ -147,20 +147,16 @@ public sealed class World
     public Dictionary<EWorldPhase, WorldPhase> Phases { get; private set; }
     private Dictionary<Type, IGameSystem> _systems;
 
-    // Versioning and Synchronization
-    private long _worldEventBufferVersionUpdate;
-    private long _worldEventBufferVersionFixedUpdate;
-
     // Grid state
     public GridMap GridMap { get; private set; }
 
+    // Spec: SPEC-world-loop R-4
     public enum EWorldPhase
     {
         Command,
-        Simulation,
         EventProcessing,
-        DataProcessing,
-        Presentation
+        Presentation,
+        Simulation
     }
 
     public void Initialize()
@@ -199,16 +195,10 @@ public sealed class World
         Phases = new Dictionary<EWorldPhase, WorldPhase>
         {
             [EWorldPhase.Command] = new WorldPhase(),
-            [EWorldPhase.Simulation] = new WorldPhase(),
             [EWorldPhase.EventProcessing] = new WorldPhase(),
             [EWorldPhase.Presentation] = new WorldPhase(),
-            [EWorldPhase.DataProcessing] = new WorldPhase()
+            [EWorldPhase.Simulation] = new WorldPhase()
         };
-
-        // Initialize versioning
-        // Start at -1 so that it always process the first batch of events and commands.
-        _worldEventBufferVersionUpdate = -1;
-        _worldEventBufferVersionFixedUpdate = -1;
     }
 
     // Register an entity and return its EntityID. This can be used when you want to create an entity without a GameObject, such as for pure data entities.
@@ -246,60 +236,23 @@ public sealed class World
         return true;
     }
 
-    // Update is called once per frame
     public void Update(float deltaTime)
     {
-        // This solution has a problem though, we are essentially binding Update to run at the same rate as FixedUpdate
-        // We might need to go a step further and consider a PerSystem versioning if we want to allow different systems to run at different rates, but that might be an overkill for our current need.
-        // Only process events if there are new events in the buffer that haven't been processed in the update phase yet.
-        // Debug.Log($"World Update checked");
-        if (_worldEventBufferVersionUpdate == Events.Version)
-        {
-            if (_worldEventBufferVersionUpdate == _worldEventBufferVersionFixedUpdate)
-            {
-                Events.SwapBuffers();
-            }
-            return;
-        }
-        // Debug.Log("World Update started");
-
-        // Currently only Presentation Systems need to be called in update.
-        // The input System is handled by Unity's so it is also considered to be an "Update type" System.
-        Phases[EWorldPhase.Presentation].Update(deltaTime);
-        Phases[EWorldPhase.Command].Update(deltaTime);
-        Phases[EWorldPhase.DataProcessing].Update(deltaTime);
-        _worldEventBufferVersionUpdate = Events.Version;
-
-        // For clean lifecycle ownership, Update clock is incharge of updating EventBuffer.
-        // However, it should only do so if FixedUpdate has already processed the events,
-        //  otherwise we might end up in a situation where FixedUpdated is supposed to process events
-        // but Update has already swapped the buffer and cleared the events before FixedUpdate can process them.
-
-    }
-
-    // Only Physics Sync should be in FixedUpdate
-    public void FixedUpdate(float fixedDeltaTime)
-    {
-        // Debug.Log($"World FixedUpdate checked");
-        if (_worldEventBufferVersionFixedUpdate >= Events.Version)
-        {
-            // Process events and commands for the fixed update phase
-            return;
-        }
-
-        // Debug.Log("World FixedUpdate started");
-
-        // TODO: Only Simulation Systems need to be called in fixed update since it syncs the physics simulation. Need fixing.
-        Phases[EWorldPhase.EventProcessing].FixedUpdate(fixedDeltaTime);
-        Phases[EWorldPhase.Simulation].FixedUpdate(fixedDeltaTime);
-
-        _worldEventBufferVersionFixedUpdate = Events.Version;
-
-        // For clean lifecycle ownership, FixedUpdate is incharge of updating CommandsBuffer.
-        // We don't need to consider about the version of CommandBuffer
-        // since only FixedUpdate Consume the event here, so we can safely swap the buffer and clear the commands without worrying about synchronization with Update.
+        // Spec: SPEC-world-loop INV-1 INV-2
+        // Swapping first makes everything that arrived since the last frame started readable for this frame
+        // only; whatever arrives during this frame waits for the next swap.
         Commands.SwapBuffers();
+        Events.SwapBuffers();
+
+        // Spec: SPEC-world-loop R-1 R-3
+        // Presentation runs last because Unity renders after Update.
+        Phases[EWorldPhase.Command].Update(deltaTime);
+        Phases[EWorldPhase.EventProcessing].Update(deltaTime);
+        Phases[EWorldPhase.Presentation].Update(deltaTime);
     }
+
+    // Spec: SPEC-world-loop R-2
+    public void FixedUpdate(float fixedDeltaTime) => Phases[EWorldPhase.Simulation].FixedUpdate(fixedDeltaTime);
 
     // Retrieve the GameObject associated with an EntityID, return null if not found.
     public bool GetEntityObject(EntityID entityId, out GameObject gameObject)

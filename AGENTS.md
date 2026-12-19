@@ -8,9 +8,10 @@ Keep this file short: rules here load in every session. Detail lives in the file
 - Open-world tower defense / RTS. Unity **6000.3.14f1**, URP 17.3, 2D (tilemaps, sprites), NavMeshPlus for pathfinding.
 - Gameplay runs on a **custom ECS-style `World`** (`Assets/Scripts/WorldState/World.cs`), not Unity Entities.
   The `com.unity.entities` package is installed but unused: do not write `Unity.Entities` code.
-- Loop: input writes commands to a double-buffered `CommandBuffer`; systems run in phases
-  (Command, DataProcessing, Presentation on `Update`; EventProcessing, Simulation on `FixedUpdate`);
-  systems emit events to a double-buffered `EventBuffer`. Buffer swaps are gated by version counters.
+- Loop: input writes commands to a double-buffered `CommandBuffer`; systems emit events to a
+  double-buffered `EventBuffer`. Each frame runs Command, EventProcessing, then Presentation on `Update`;
+  only Simulation (physics sync) runs on `FixedUpdate`. Each command and event is processed exactly once,
+  at most one frame after it arrives (`specs/world-loop/spec.md`).
   Overview: `docs/architecture/overview.md`.
 - Assemblies: `Game.Runtime` (`Assets/Scripts`), tests in `Assets/Tests/` (Editor-only asmdefs).
 
@@ -49,7 +50,7 @@ Full loop and "done" criteria: `docs/conventions/workflow.md`.
 | Rebuild doc index | `python tools/build_index.py` (CI-style check: `--check`) |
 | Model check a TLA+ spec | `python tools/tlc.py specs/<feature>/<Module>.tla` |
 | Link skills for Claude | `python tools/link_skills.py` |
-| Unity tests | `unity test . --mode EditMode` (or `--mode PlayMode`); CI runs both. |
+| Unity tests | Editor closed: `unity test . --mode EditMode` (or `--mode PlayMode`). Editor open: `unity command test run`. Never ask the human to click the Editor: see `docs/conventions/engineering.md`. |
 
 ## Hard rules
 
@@ -70,5 +71,10 @@ More rules by area, read when working there: `docs/conventions/coding.md`, `docs
 - Never read binaries: images, `.psd`, `.aseprite`, audio, models, `.dll`.
 - Never read Unity YAML (`.unity`, `.prefab`, `.asset`, `.meta`, `ProjectSettings/*`) whole. Search it for a GUID or field instead.
 - Search before reading; read line ranges, not whole files, when a file is over ~300 lines.
-- Run tools through `tools/` scripts or filters so only failures and summaries come back.
+- Run tools through `tools/` scripts or filters so only failures and summaries come back. With the Unity
+  CLI, ask for `--json` and extract counts and first error lines; never print stack traces, help pages or logs whole.
 - Return summaries from long work (test triage, log review), not raw output.
+- One issue per session: cost grows with conversation length. Finish, update `notes/handoff.md`, and let
+  the human start a fresh session for the next issue.
+- Give mechanical delegated work (driving the CLI, recording numbers) to a smaller, cheaper model when your tool allows it.
+- Batch independent steps into one tool call or one parallel round.

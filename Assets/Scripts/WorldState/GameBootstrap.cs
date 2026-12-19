@@ -69,10 +69,10 @@ public class GameBootstrap : MonoBehaviour
         MovementResolutionSystem movementResolutionSystem = new();
         PathFindingSystem pathFindingSystem = new(NavigationSystemManager.getPathFinder());
         PathFollowingSystem pathFollowingSystem = new();
-        PhysicSyncSystem physicSyncSystem = new();
+        PhysicSyncSystem physicSyncSystem = new(NavigationSystemManager.MarkNavMeshDirty);
         GridSnapSystem gridSnapSystem = new();
         GridMapSystem gridMapSystem = new();
-        BuildingSystem buildingSystem = new();
+        BuildingSystem buildingSystem = new(BuildingSystemManager, PlayerInputHandler, DefinitionDatabase);
 
         selectSystem.Initialize(World);
         highlightSystem.Initialize(World);
@@ -90,7 +90,8 @@ public class GameBootstrap : MonoBehaviour
         World.Phases[World.EWorldPhase.Presentation].AddSystem(gridSnapSystem);
         World.Phases[World.EWorldPhase.Presentation].AddSystem(highlightSystem);
         World.Phases[World.EWorldPhase.Command].AddSystem(movementCommandProcessingSystem);
-        World.Phases[World.EWorldPhase.DataProcessing].AddSystem(gridMapSystem);
+        // Spec: SPEC-world-loop R-4
+        World.Phases[World.EWorldPhase.Command].AddSystem(gridMapSystem);
         World.Phases[World.EWorldPhase.EventProcessing].AddSystem(movementResolutionSystem);
         World.Phases[World.EWorldPhase.EventProcessing].AddSystem(pathFindingSystem);
         World.Phases[World.EWorldPhase.EventProcessing].AddSystem(pathFollowingSystem);

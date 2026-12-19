@@ -19,6 +19,8 @@ tools cannot check. Add rules through the capture-rule skill.
 5. `TryGetComponentFromEntity` returns a copy: use `GetComponentFromEntity` (ref) to modify a component.
 6. Cite the spec rule a block implements: `// Spec: SPEC-<feature> INV-2`.
 7. Use `[SerializeField] private` fields over public fields in MonoBehaviours.
+   Name a MonoBehaviour that bridges to Unity `<Name>Service` (for example `NavMeshService`). "System"
+   means an ECS system only: never put `System` or `SystemManager` in a MonoBehaviour's name.
 8. Avoid allocations (LINQ, closures, `new List`) in per-tick paths of systems.
 
 ## Comments
@@ -47,7 +49,13 @@ Good: `// Iterate backwards: removal swaps the last entity into this slot.`
   process, the spec lists their allowed combinations.
 - Systems receive services when they are created; they never read services from static fields
   (ADR-005, services are passed to systems).
-- Only physics runs on `FixedUpdate` (ADR-003).
+- Only physics runs on `FixedUpdate` (ADR-003). Movement logic on `Update` must not assume the frame's
+  delta time matches how far physics moves a unit: physics moves it only on physics ticks. Decide
+  "reached" from the unit's actual position (for example, it now moves away from the waypoint), not from
+  a prediction based on delta time. When moving code between `Update` and `FixedUpdate`, look for any
+  logic that depends on the time step.
+- Movement and distances are 2D: use x and y only (`Vector2`). Navigation mesh path points sit at a small
+  depth (z) and 2D physics never moves a unit in z, so a 3D distance or direction never converges.
 
 References: [Unity C# style guide](https://unity.com/how-to/naming-and-code-style-tips-c-scripting-unity),
 [PaulNonatomic/CodingStandards](https://github.com/PaulNonatomic/CodingStandards),

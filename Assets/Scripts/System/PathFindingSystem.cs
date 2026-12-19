@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
 
-public class PathFindingSystem : IGameSystem, IFixedUpdatableSystem
+public class PathFindingSystem : IGameSystem, IUpdatableSystem
 {
     private World _world;
 
@@ -16,7 +16,7 @@ public class PathFindingSystem : IGameSystem, IFixedUpdatableSystem
 
     public void Shutdown() => Debug.Log("PathFindingSystem shutdown");
 
-    public void FixedUpdate(float deltaTime)
+    public void Update(float deltaTime)
     {
         // For any system with a PathFindingRequest. Having a PathFindingRequest indicate that it has
         // A MovementTarget. The reason why these 2 are separated is because The Request is transient. It will be removed once the path is found.

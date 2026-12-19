@@ -29,9 +29,14 @@ Raised in `docs/architecture/ecs-world.md`. Work: [#47](https://github.com/OpenT
 Option 2. `FixedUpdate` is only for physics and `Rigidbody2D` sync. Command processing, event
 processing, pathfinding and path following run on `Update`.
 
-There are four phases: Presentation, Command processing, Event processing (all on `Update`) and
-Simulation (physics, on `FixedUpdate`). The DataProcessing phase, which only holds the grid map
-system, is folded into Command processing.
+There are four phases: Command processing, Event processing, Presentation (all on `Update`, in that
+order) and Simulation (physics, on `FixedUpdate`). Presentation runs last because Unity renders after
+`Update`: run first, it would show the state from before the frame's commands and movement. The
+DataProcessing phase, which only holds the grid map system, is folded into Command processing.
+
+A command or event that arrives in one frame is processed in the next, exactly once. Work that must
+happen in the same frame uses a component change (seen by later phases at once) or a direct callback,
+not the buffers.
 
 ## Consequences
 

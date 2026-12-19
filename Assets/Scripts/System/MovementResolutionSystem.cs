@@ -2,7 +2,7 @@
 using System.Linq;
 using UnityEngine;
 
-public class MovementResolutionSystem : IGameSystem, IFixedUpdatableSystem
+public class MovementResolutionSystem : IGameSystem, IUpdatableSystem
 {
     private World _world;
     public void Initialize(World world)
@@ -13,7 +13,7 @@ public class MovementResolutionSystem : IGameSystem, IFixedUpdatableSystem
     }
 
     public void Shutdown() => Debug.Log("MovementResolutionSystem shutdown");
-    public void FixedUpdate(float fixedDeltaTime)
+    public void Update(float deltaTime)
     {
         // We make sure in CommandPhase that only object with MovementComponent  can have a MovementTargetComponent
         IEnumerable<EntityID> entities = _world.GetEntitiesWithComponent<MovementTargetComponent>();
@@ -25,7 +25,8 @@ public class MovementResolutionSystem : IGameSystem, IFixedUpdatableSystem
             {
                 // Check if we reach the target and remove all the Movement related component.
                 // Or if we reach the end of the path
-                float dist = Vector3.Distance(entityObject.transform.position, movementTarget.TargetPosition);
+                // Only x and y count: 2D physics never moves a unit in z.
+                float dist = Vector2.Distance(entityObject.transform.position, movementTarget.TargetPosition);
                 ref MovementComponent movementComponent = ref _world.GetComponentFromEntity<MovementComponent>(entityId);
                 // Debug.Log($"MovementResolutionSystem: distance of entity {entityId}: {dist} with stop={movementComponent.ArrivalRadius}");
                 if (dist < movementComponent.ArrivalRadius || movementComponent.ShouldStopNextFrame ||
@@ -37,7 +38,7 @@ public class MovementResolutionSystem : IGameSystem, IFixedUpdatableSystem
                     movementComponent.CurrSpeed = Vector3.zero;
                     movementComponent.ShouldStopNextFrame = false;
                 }
-                movementComponent.ShouldStopNextFrame = movementComponent.CurrSpeed.magnitude * fixedDeltaTime > dist;
+                movementComponent.ShouldStopNextFrame = movementComponent.CurrSpeed.magnitude * deltaTime > dist;
             }
         }
 

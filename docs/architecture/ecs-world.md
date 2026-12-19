@@ -23,7 +23,7 @@ general service locator / dependency-injection container. Systems are composed o
 composition root, and may depend on the World and on external services directly. A system may live in
 another package or be a `MonoBehaviour`.
 
-**Phases**, in order: Presentation, Command processing, Event processing, Simulation.
+**Phases**, in order: Command processing, Event processing, Presentation, Simulation.
 Only physics and `Rigidbody` sync run on `FixedUpdate`; everything else runs on `Update`
 (ADR-003, only physics runs on FixedUpdate).
 
@@ -41,33 +41,25 @@ by one owning system. An entity skipped because another was removed during itera
 - `World` stores one `ComponentPool<T>` per type in `ComponentRegistry`: dense arrays plus an
   entity-to-index dictionary, with swap-remove. This matches the intended sparse-set direction.
 - `World` also tracks which pools each entity is in, so unregistering an entity removes all its components.
-- `GameBootstrap` is the composition root: it creates the systems and puts each into a phase.
+- `GameBootstrap` is the composition root: it creates the systems, passes each the services it needs,
+  and puts each into a phase. No system reads `GameBootstrap`; `Assets/Tests/Architecture` fails if one does.
   Each system also registers itself in the World's type-to-system table in `Initialize`.
 - Selection state lives in the World as two lists (`selectedEntities`, `highlightEntities`), a quick
   stand-in until the player controller exists.
-- There are five phases, not four:
+- Four phases, as intended. Loop rules: `specs/world-loop/spec.md`.
 
-| Phase           | Clock         | Systems                                        |
-| --------------- | ------------- | ---------------------------------------------- |
-| Presentation    | `Update`      | GridSnap, Highlight, HealthUI, Camera          |
-| Command         | `Update`      | Select, Building, MovementCommandProcessing    |
-| DataProcessing  | `Update`      | GridMap                                        |
-| EventProcessing | `FixedUpdate` | MovementResolution, PathFinding, PathFollowing |
-| Simulation      | `FixedUpdate` | PhysicSync                                     |
+| Phase           | Clock         | Systems                                              |
+| --------------- | ------------- | ---------------------------------------------------- |
+| Command         | `Update`      | Select, Building, MovementCommandProcessing, GridMap |
+| EventProcessing | `Update`      | MovementResolution, PathFinding, PathFollowing       |
+| Presentation    | `Update`      | GridSnap, Highlight, HealthUI, Camera                |
+| Simulation      | `FixedUpdate` | PhysicSync                                           |
 
-`World.Update` runs Presentation, Command, DataProcessing. `World.FixedUpdate` runs EventProcessing,
-Simulation, then swaps the command buffer. Both skip their work when they have already seen the
-current event-buffer version (details: `commands-events-outcomes.md`).
+`World.Update` swaps the command and event buffers, then runs Command, EventProcessing and
+Presentation. `World.FixedUpdate` runs only Simulation and never touches the buffers.
 
 ## Gaps
 
-- **Movement and pathfinding run on `FixedUpdate`,** against ADR-003.
-  ([#47](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/47))
-- **Five phases instead of four:** DataProcessing is to be folded into Command processing (ADR-003).
-  ([#47](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/47))
-- **Systems reach services through static `GameBootstrap` fields** (Building, Highlight,
-  MovementCommandProcessing, PhysicSync), against ADR-005.
-  ([#49](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/49))
 - **Systems are registered twice:** in the World's system table and in a phase list.
   ([#50](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/50))
 - **Selection lives in the World.** ([#51](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/51))

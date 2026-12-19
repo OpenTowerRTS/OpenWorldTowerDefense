@@ -5,6 +5,17 @@ using UnityEngine;
 public class BuildingSystem : IUpdatableSystem, IGameSystem
 {
     private World _world;
+    private readonly BuildingSystemManager _buildingSystemManager;
+    private readonly PlayerInputHandler _playerInputHandler;
+    private readonly DefinitionDatabase _definitionDatabase;
+
+    public BuildingSystem(BuildingSystemManager buildingSystemManager, PlayerInputHandler playerInputHandler, DefinitionDatabase definitionDatabase)
+    {
+        _buildingSystemManager = buildingSystemManager;
+        _playerInputHandler = playerInputHandler;
+        _definitionDatabase = definitionDatabase;
+    }
+
     public void Initialize(World world)
     {
         _world = world;
@@ -21,17 +32,17 @@ public class BuildingSystem : IUpdatableSystem, IGameSystem
             foreach (SelectBuildingToBuildCommand command in selectBuildingCommands)
             {
                 Debug.Log($"BuildingSystem received SelectBuildingToBuildCommand for BuildingID: {command.BuildingID}");
-                GameBootstrap.BuildingSystemManager.SetBuildingId(command.BuildingID);
-                GameBootstrap.PlayerInputHandler.CurrentInputMode = PlayerInputHandler.InputMode.BuildingPlacement;
+                _buildingSystemManager.SetBuildingId(command.BuildingID);
+                _playerInputHandler.CurrentInputMode = PlayerInputHandler.InputMode.BuildingPlacement;
             }
         }
 
         if (_world.Commands.GetCommands<CancelBuildingToBuildCommand>(out List<CancelBuildingToBuildCommand> _))
         {
-            GameBootstrap.PlayerInputHandler.CurrentInputMode = PlayerInputHandler.InputMode.BuildingPlacement;
+            _playerInputHandler.CurrentInputMode = PlayerInputHandler.InputMode.BuildingPlacement;
             Debug.Log($"BuildingSystem received CancelBuildingToBuildCommand ");
-            GameBootstrap.BuildingSystemManager.UnsetBuildingId();
-            GameBootstrap.PlayerInputHandler.CurrentInputMode = PlayerInputHandler.InputMode.None;
+            _buildingSystemManager.UnsetBuildingId();
+            _playerInputHandler.CurrentInputMode = PlayerInputHandler.InputMode.None;
         }
 
         if (_world.Commands.GetCommands<PlaceBuildingCommand>(out List<PlaceBuildingCommand> placeBuildingCommands))
@@ -39,7 +50,7 @@ public class BuildingSystem : IUpdatableSystem, IGameSystem
             foreach (PlaceBuildingCommand command in placeBuildingCommands)
             {
                 Debug.Log($"BuildingSystem received PlaceBuildingCommand for BuildingID: {command.BuildingID} at Position: {command.Position}");
-                BuildingDefinition buildingDefinition = GameBootstrap.DefinitionDatabase.GetBuildingDefinition(command.BuildingID);
+                BuildingDefinition buildingDefinition = _definitionDatabase.GetBuildingDefinition(command.BuildingID);
                 // Raise if building prefab does not have BuildingComponentAuthor
                 if (!buildingDefinition.BuildingPrefab.TryGetComponent<BuildingComponentAuthor>(out BuildingComponentAuthor buildingAuthor))
                 {

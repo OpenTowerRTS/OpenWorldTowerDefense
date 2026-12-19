@@ -26,8 +26,8 @@ Move order, as an example:
 1. `PlayerInputHandler` sees a left-click on ground and adds a `MoveCommand` to the World's command buffer.
 2. `MovementCommandProcessingSystem` (Command phase, `Update`) sets the unit's movement target and asks
    the navigation service for a path.
-3. `PathFindingSystem` (`FixedUpdate`) picks up the finished path and stores it on the unit.
-4. `PathFollowingSystem` and `MovementResolutionSystem` (`FixedUpdate`) set the unit's velocity and stop it on arrival.
+3. `PathFindingSystem` (`Update`) picks up the finished path and stores it on the unit.
+4. `PathFollowingSystem` and `MovementResolutionSystem` (`Update`) set the unit's velocity and stop it on arrival.
 5. `PhysicSyncSystem` (`FixedUpdate`) copies the velocity to the unit's `Rigidbody2D`, and Unity physics moves it.
 
 ## How to read the architecture pages

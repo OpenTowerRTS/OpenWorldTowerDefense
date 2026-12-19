@@ -50,7 +50,7 @@ related: [DES-unit-movement, ARCH-ecs-world, ARCH-commands-events]
 - ECS side:
     1. `MovementCommandProcessingSystem` (`Update`): sets the movement target, cancels any previous
        request, adds a path request component, submits the query.
-    2. `PathFindingSystem` (`FixedUpdate`): on completion stores the path; on unreachable drops the
+    2. `PathFindingSystem` (`Update`): on completion stores the path; on unreachable drops the
        request and the movement target.
     3. `PathFollowingSystem`: points the velocity at the next waypoint.
     4. `MovementResolutionSystem`: on arrival removes the target and path and zeroes velocity.
@@ -68,8 +68,6 @@ Found by reading the code; not yet confirmed in play. Each has an issue.
 - **An ignored order does not keep the old one intact.** If a moving unit gets an unreachable order, the
   target and request are dropped but the old path stays. At the path's end velocity is never reset,
   because only a unit with a movement target is checked for arrival, so it drifts. ([#44](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/44))
-- **Two routes to the same service:** queries go through the injected path finder, cancellation through
-  the static `GameBootstrap.NavigationSystemManager` (against ADR-005). ([#48](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/48))
 - **No movement check:** any selected entity gets a move order, including ones without a movement
   component, which breaks `PathFollowingSystem`. ([#45](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/45))
 - **Stale paths:** a path is not invalidated when a new building blocks it (TODO in the code). ([#53](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/53))
