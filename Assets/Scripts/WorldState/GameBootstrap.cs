@@ -106,6 +106,11 @@ public class GameBootstrap : MonoBehaviour
         CameraSystem cameraSystem = new();
         cameraSystem.Initialize(World);
         World.Phases[World.EWorldPhase.Presentation].AddSystem(cameraSystem);
+
+        // Stat Info UI System
+        StatInfoUISystem statInfoUISystem = new();
+        statInfoUISystem.Initialize(World);
+        World.Phases[World.EWorldPhase.Presentation].AddSystem(statInfoUISystem);
     }
 
     // Update is called once per frame
