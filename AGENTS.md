@@ -75,6 +75,5 @@ More rules by area, read when working there: `docs/conventions/coding.md`, `docs
 - Return summaries from long work (test triage, log review), not raw output.
 - One issue per session: cost grows with conversation length. Finish, update `notes/handoff.md`, and let
   the human start a fresh session for the next issue.
-- Measure before guessing: reproduce a bug in a test or record real runtime values before proposing a cause.
 - Give mechanical delegated work (driving the CLI, recording numbers) to a smaller, cheaper model when your tool allows it.
 - Batch independent steps into one tool call or one parallel round.
