@@ -19,6 +19,8 @@ tools cannot check. Add rules through the capture-rule skill.
 5. `TryGetComponentFromEntity` returns a copy: use `GetComponentFromEntity` (ref) to modify a component.
 6. Cite the spec rule a block implements: `// Spec: SPEC-<feature> INV-2`.
 7. Use `[SerializeField] private` fields over public fields in MonoBehaviours.
+   Name a MonoBehaviour that bridges to Unity `<Name>Service` (for example `NavMeshService`). "System"
+   means an ECS system only: never put `System` or `SystemManager` in a MonoBehaviour's name.
 8. Avoid allocations (LINQ, closures, `new List`) in per-tick paths of systems.
 
 ## Comments
