@@ -25,6 +25,10 @@ Unity 6000.3.14f1, C#, VS Code. Single-player. A two-person team, including an a
   Never ask the human to click the Editor: it imports file and package changes only when focused, so
   bring it forward yourself, with `unity recompile . --focus`, or before the pipeline package has loaded
   with `(New-Object -ComObject WScript.Shell).AppActivate(<Editor PID>)` in PowerShell.
+- **Tell the human before a play-test that simulates mouse or keyboard input or brings Unity to the
+  front**: it takes focus, and while Unity has focus the real mouse also reaches the game (a cursor at
+  the screen edge scrolls the camera). Before running EditMode tests, check that the Editor is not in
+  Play mode (`unity command runtime status`); if it is, wait or ask.
 - **Python 3.12** for `tools/`, **Java 11+** for TLC, **GitHub CLI** (`gh`) for issues.
 - After cloning, Claude Code users run `python tools/link_skills.py` once.
 
