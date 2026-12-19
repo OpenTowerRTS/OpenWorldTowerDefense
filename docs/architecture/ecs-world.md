@@ -23,7 +23,7 @@ general service locator / dependency-injection container. Systems are composed o
 composition root, and may depend on the World and on external services directly. A system may live in
 another package or be a `MonoBehaviour`.
 
-**Phases**, in order: Presentation, Command processing, Event processing, Simulation.
+**Phases**, in order: Command processing, Event processing, Presentation, Simulation.
 Only physics and `Rigidbody` sync run on `FixedUpdate`; everything else runs on `Update`
 (ADR-003, only physics runs on FixedUpdate).
 
