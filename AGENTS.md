@@ -70,5 +70,11 @@ More rules by area, read when working there: `docs/conventions/coding.md`, `docs
 - Never read binaries: images, `.psd`, `.aseprite`, audio, models, `.dll`.
 - Never read Unity YAML (`.unity`, `.prefab`, `.asset`, `.meta`, `ProjectSettings/*`) whole. Search it for a GUID or field instead.
 - Search before reading; read line ranges, not whole files, when a file is over ~300 lines.
-- Run tools through `tools/` scripts or filters so only failures and summaries come back.
+- Run tools through `tools/` scripts or filters so only failures and summaries come back. With the Unity
+  CLI, ask for `--json` and extract counts and first error lines; never print stack traces, help pages or logs whole.
 - Return summaries from long work (test triage, log review), not raw output.
+- One issue per session: cost grows with conversation length. Finish, update `notes/handoff.md`, and let
+  the human start a fresh session for the next issue.
+- Measure before guessing: reproduce a bug in a test or record real runtime values before proposing a cause.
+- Give mechanical delegated work (driving the CLI, recording numbers) to a smaller, cheaper model when your tool allows it.
+- Batch independent steps into one tool call or one parallel round.

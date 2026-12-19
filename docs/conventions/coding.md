@@ -47,7 +47,13 @@ Good: `// Iterate backwards: removal swaps the last entity into this slot.`
   process, the spec lists their allowed combinations.
 - Systems receive services when they are created; they never read services from static fields
   (ADR-005, services are passed to systems).
-- Only physics runs on `FixedUpdate` (ADR-003).
+- Only physics runs on `FixedUpdate` (ADR-003). Movement logic on `Update` must not assume the frame's
+  delta time matches how far physics moves a unit: physics moves it only on physics ticks. Decide
+  "reached" from the unit's actual position (for example, it now moves away from the waypoint), not from
+  a prediction based on delta time. When moving code between `Update` and `FixedUpdate`, look for any
+  logic that depends on the time step.
+- Movement and distances are 2D: use x and y only (`Vector2`). Navigation mesh path points sit at a small
+  depth (z) and 2D physics never moves a unit in z, so a 3D distance or direction never converges.
 
 References: [Unity C# style guide](https://unity.com/how-to/naming-and-code-style-tips-c-scripting-unity),
 [PaulNonatomic/CodingStandards](https://github.com/PaulNonatomic/CodingStandards),
