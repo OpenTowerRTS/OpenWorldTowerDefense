@@ -2,7 +2,7 @@
 using System.Linq;
 using UnityEngine;
 
-public class MovementResolutionSystem : IGameSystem, IFixedUpdatableSystem
+public class MovementResolutionSystem : IGameSystem, IUpdatableSystem
 {
     private World _world;
     public void Initialize(World world)
@@ -13,7 +13,7 @@ public class MovementResolutionSystem : IGameSystem, IFixedUpdatableSystem
     }
 
     public void Shutdown() => Debug.Log("MovementResolutionSystem shutdown");
-    public void FixedUpdate(float fixedDeltaTime)
+    public void Update(float deltaTime)
     {
         // We make sure in CommandPhase that only object with MovementComponent  can have a MovementTargetComponent
         IEnumerable<EntityID> entities = _world.GetEntitiesWithComponent<MovementTargetComponent>();
@@ -37,7 +37,7 @@ public class MovementResolutionSystem : IGameSystem, IFixedUpdatableSystem
                     movementComponent.CurrSpeed = Vector3.zero;
                     movementComponent.ShouldStopNextFrame = false;
                 }
-                movementComponent.ShouldStopNextFrame = movementComponent.CurrSpeed.magnitude * fixedDeltaTime > dist;
+                movementComponent.ShouldStopNextFrame = movementComponent.CurrSpeed.magnitude * deltaTime > dist;
             }
         }
 

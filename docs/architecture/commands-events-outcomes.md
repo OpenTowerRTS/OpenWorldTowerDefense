@@ -35,8 +35,9 @@ related: [ARCH-ecs-world, ARCH-ai-intent-workflow, ARCH-navigation, ADR-009]
 
 - `CommandBuffer` and `EventBuffer` are double-buffered: writes go to one dictionary (per type), reads
   come from the other, and a swap exchanges them.
-- The command buffer is swapped at the end of each `FixedUpdate` that runs. The event buffer is swapped
-  by `Update`, but only after both clocks have seen the current version.
+- Both buffers are swapped at the start of every `World.Update`; `FixedUpdate` never touches them.
+  Each command and event is processed exactly once, at most one frame after it arrives
+  (`specs/world-loop/spec.md`).
 - `EventBus` (synchronous publish/subscribe) still exists in the World, but nothing uses it.
 - No outcome events exist on `main`. An outcome bus (`ActivityOutcomeBus`) is in progress on the
   `AIFoundation` branch.
@@ -55,11 +56,6 @@ related: [ARCH-ecs-world, ARCH-ai-intent-workflow, ARCH-navigation, ADR-009]
 
 ## Gaps
 
-- **Buffer timing is subtle.** Commands are written and read during `Update` but swapped only by a
-  `FixedUpdate` that runs, and both clocks skip work based on version counters. Unity runs zero, one or
-  several `FixedUpdate`s per frame. Whether every command is handled exactly once has not been shown.
-  ADR-003 moves this work to `Update` ([#47](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/47)),
-  which removes most of the cross-clock race; re-check after that whether a TLA+ model is still needed.
 - **Group orders are not split yet:** one `MoveCommand` drives several units with no per-unit activity.
 - **The move order holds the live selection list,** not a copy.
   ([#46](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/46))

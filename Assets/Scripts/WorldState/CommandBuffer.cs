@@ -10,10 +10,7 @@ public class CommandBuffer
     {
         _read = new Dictionary<Type, List<ICommand>>();
         _write = new Dictionary<Type, List<ICommand>>();
-        version = 0;
     }
-
-    public long version; // Incremented each time commands are processed, can be used for synchronization and debugging
 
     public void AddCommand<T>(T command) where T : ICommand
     {

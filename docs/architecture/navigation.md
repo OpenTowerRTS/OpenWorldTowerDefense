@@ -50,7 +50,7 @@ related: [DES-unit-movement, ARCH-ecs-world, ARCH-commands-events]
 - ECS side:
     1. `MovementCommandProcessingSystem` (`Update`): sets the movement target, cancels any previous
        request, adds a path request component, submits the query.
-    2. `PathFindingSystem` (`FixedUpdate`): on completion stores the path; on unreachable drops the
+    2. `PathFindingSystem` (`Update`): on completion stores the path; on unreachable drops the
        request and the movement target.
     3. `PathFollowingSystem`: points the velocity at the next waypoint.
     4. `MovementResolutionSystem`: on arrival removes the target and path and zeroes velocity.

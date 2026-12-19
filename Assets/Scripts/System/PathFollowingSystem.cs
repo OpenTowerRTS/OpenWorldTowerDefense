@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEngine;
 
 // This is driving the waypoint to waypoint movement in Path Component
-public class PathFollowingSystem : IGameSystem, IFixedUpdatableSystem
+public class PathFollowingSystem : IGameSystem, IUpdatableSystem
 {
     private World _world;
     public void Initialize(World world)
@@ -16,7 +16,7 @@ public class PathFollowingSystem : IGameSystem, IFixedUpdatableSystem
 
     public void Shutdown() => Debug.Log("PathFollowingSystem shutdown");
 
-    public void FixedUpdate(float deltaTime)
+    public void Update(float deltaTime)
     {
         IEnumerable<EntityID> entities = _world.GetEntitiesWithComponent<PathComponent>();
         Debug.Log($"PathFollowingSystem processing: {entities.Count()} entities");

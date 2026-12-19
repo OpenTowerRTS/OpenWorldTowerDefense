@@ -45,7 +45,7 @@ Read this first; open only the files listed here.
 
 | ID | Status | Tier | Path | Summary |
 |---|---|---|---|---|
-| SPEC-world-loop | reviewed | 0 | specs/world-loop/spec.md | The World's update loop: which phases run on which clock, when commands and events are read, and that each is read in exactly one frame. |
+| SPEC-world-loop | verified | 0 | specs/world-loop/spec.md | The World's update loop: which phases run on which clock, when commands and events are read, and that each is read in exactly one frame. |
 
 ## Convention
 
@@ -70,7 +70,7 @@ Read this first; open only the files listed here.
 | Assets/Scripts/System/PhysicSyncSystem.cs | ARCH-unity-integration |
 | Assets/Scripts/WorldState/CommandBuffer.cs | SPEC-world-loop |
 | Assets/Scripts/WorldState/EventBuffer.cs | SPEC-world-loop |
-| Assets/Scripts/WorldState/GameBootstrap.cs | ARCH-ecs-world |
+| Assets/Scripts/WorldState/GameBootstrap.cs | ARCH-ecs-world, SPEC-world-loop |
 | Assets/Scripts/WorldState/World.cs | ARCH-ecs-world, SPEC-world-loop |
 | Assets/Scripts/WorldState/WorldPhase.cs | ARCH-ecs-world, SPEC-world-loop |
 | Assets/Tests/WorldLoop/WorldLoopTests.cs | SPEC-world-loop |

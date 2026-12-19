@@ -16,7 +16,15 @@ Unity 6000.3.14f1, C#, VS Code. Single-player. A two-person team, including an a
 - **Unity's agent plugin** (Unity Technologies): Unity skills for coding agents (Unity command-line tool,
   2D physics, navigation, UI, packages). Installed per user, not in the repo. Versions exist for Claude
   Code, Codex and Antigravity: see https://github.com/Unity-Technologies/unity-agent-plugin.
-- **Unity command-line tool** (`unity`): runs tests (`unity test . --mode EditMode`).
+- **Unity command-line tool** (`unity`): runs tests (`unity test . --mode EditMode`) when no Editor has
+  the project open; `unity test` refuses otherwise.
+- **Working with an open Editor**, through the Unity pipeline package (`com.unity.pipeline`): `unity status`
+  shows whether the Editor is connected. Compile with `unity recompile .`, run tests with
+  `unity command test run --filter <assembly> --filter-type Assembly`, read errors with
+  `unity command console get --level error`, play with `unity command editor.playmode start|stop`.
+  Never ask the human to click the Editor: it imports file and package changes only when focused, so
+  bring it forward yourself, with `unity recompile . --focus`, or before the pipeline package has loaded
+  with `(New-Object -ComObject WScript.Shell).AppActivate(<Editor PID>)` in PowerShell.
 - **Python 3.12** for `tools/`, **Java 11+** for TLC, **GitHub CLI** (`gh`) for issues.
 - After cloning, Claude Code users run `python tools/link_skills.py` once.
 

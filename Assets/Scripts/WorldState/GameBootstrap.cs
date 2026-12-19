@@ -90,7 +90,8 @@ public class GameBootstrap : MonoBehaviour
         World.Phases[World.EWorldPhase.Presentation].AddSystem(gridSnapSystem);
         World.Phases[World.EWorldPhase.Presentation].AddSystem(highlightSystem);
         World.Phases[World.EWorldPhase.Command].AddSystem(movementCommandProcessingSystem);
-        World.Phases[World.EWorldPhase.DataProcessing].AddSystem(gridMapSystem);
+        // Spec: SPEC-world-loop R-4
+        World.Phases[World.EWorldPhase.Command].AddSystem(gridMapSystem);
         World.Phases[World.EWorldPhase.EventProcessing].AddSystem(movementResolutionSystem);
         World.Phases[World.EWorldPhase.EventProcessing].AddSystem(pathFindingSystem);
         World.Phases[World.EWorldPhase.EventProcessing].AddSystem(pathFollowingSystem);

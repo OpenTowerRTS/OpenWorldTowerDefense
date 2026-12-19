@@ -49,7 +49,7 @@ Full loop and "done" criteria: `docs/conventions/workflow.md`.
 | Rebuild doc index | `python tools/build_index.py` (CI-style check: `--check`) |
 | Model check a TLA+ spec | `python tools/tlc.py specs/<feature>/<Module>.tla` |
 | Link skills for Claude | `python tools/link_skills.py` |
-| Unity tests | `unity test . --mode EditMode` (or `--mode PlayMode`); CI runs both. |
+| Unity tests | Editor closed: `unity test . --mode EditMode` (or `--mode PlayMode`). Editor open: `unity command test run`. Never ask the human to click the Editor: see `docs/conventions/engineering.md`. |
 
 ## Hard rules
 

@@ -25,3 +25,4 @@ are candidates for pruning.
 | 2026-12-17 | changed | capture-rule: human-stated rules count as evidence; ADR and engineering homes; ask before logging | .agents/skills/capture-rule | Review of the skill |
 | 2026-12-17 | changed | tla-verify: verified only after human review; liveness properties need fairness | .agents/skills/tla-verify | Review of the skill |
 | 2026-12-17 | added | Tests allow a one-tick delay after removals; tla.md liveness naming and fairness | testing.md, tla.md | Review of conventions after ADR-004 and the tla-verify update |
+| 2026-12-18 | changed | Run tests in an open Editor through the pipeline package; focus the Editor yourself, never ask the human to click | AGENTS.md -> Commands, engineering.md -> Agent tooling | `unity test` failed with "already open in a running Editor"; the agent then asked the human to click the Editor. Human: "you should be able to do that without me" |

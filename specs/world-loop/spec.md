@@ -1,10 +1,10 @@
 ---
 id: SPEC-world-loop
 type: spec
-status: reviewed
+status: verified
 tier: 0
 summary: The World's update loop: which phases run on which clock, when commands and events are read, and that each is read in exactly one frame.
-code: [Assets/Scripts/WorldState/World.cs, Assets/Scripts/WorldState/WorldPhase.cs, Assets/Scripts/WorldState/CommandBuffer.cs, Assets/Scripts/WorldState/EventBuffer.cs]
+code: [Assets/Scripts/WorldState/World.cs, Assets/Scripts/WorldState/WorldPhase.cs, Assets/Scripts/WorldState/CommandBuffer.cs, Assets/Scripts/WorldState/EventBuffer.cs, Assets/Scripts/WorldState/GameBootstrap.cs]
 tests: [Assets/Tests/WorldLoop/WorldLoopTests.cs]
 related: [ADR-003, ARCH-ecs-world, ARCH-commands-events]
 ---

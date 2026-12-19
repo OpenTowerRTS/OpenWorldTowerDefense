@@ -45,26 +45,20 @@ by one owning system. An entity skipped because another was removed during itera
   Each system also registers itself in the World's type-to-system table in `Initialize`.
 - Selection state lives in the World as two lists (`selectedEntities`, `highlightEntities`), a quick
   stand-in until the player controller exists.
-- There are five phases, not four:
+- Four phases, as intended. Loop rules: `specs/world-loop/spec.md`.
 
-| Phase           | Clock         | Systems                                        |
-| --------------- | ------------- | ---------------------------------------------- |
-| Presentation    | `Update`      | GridSnap, Highlight, HealthUI, Camera          |
-| Command         | `Update`      | Select, Building, MovementCommandProcessing    |
-| DataProcessing  | `Update`      | GridMap                                        |
-| EventProcessing | `FixedUpdate` | MovementResolution, PathFinding, PathFollowing |
-| Simulation      | `FixedUpdate` | PhysicSync                                     |
+| Phase           | Clock         | Systems                                              |
+| --------------- | ------------- | ---------------------------------------------------- |
+| Command         | `Update`      | Select, Building, MovementCommandProcessing, GridMap |
+| EventProcessing | `Update`      | MovementResolution, PathFinding, PathFollowing       |
+| Presentation    | `Update`      | GridSnap, Highlight, HealthUI, Camera                |
+| Simulation      | `FixedUpdate` | PhysicSync                                           |
 
-`World.Update` runs Presentation, Command, DataProcessing. `World.FixedUpdate` runs EventProcessing,
-Simulation, then swaps the command buffer. Both skip their work when they have already seen the
-current event-buffer version (details: `commands-events-outcomes.md`).
+`World.Update` swaps the command and event buffers, then runs Command, EventProcessing and
+Presentation. `World.FixedUpdate` runs only Simulation and never touches the buffers.
 
 ## Gaps
 
-- **Movement and pathfinding run on `FixedUpdate`,** against ADR-003.
-  ([#47](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/47))
-- **Five phases instead of four:** DataProcessing is to be folded into Command processing (ADR-003).
-  ([#47](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/47))
 - **Systems reach services through static `GameBootstrap` fields** (Building, Highlight,
   MovementCommandProcessing, PhysicSync), against ADR-005.
   ([#49](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/49))
