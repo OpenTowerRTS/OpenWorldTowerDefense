@@ -38,7 +38,7 @@ namespace Game.Tests.Movement
         [TearDown]
         public void TearDown() => Object.DestroyImmediate(_unit);
 
-        private void Run(float framesPerSecond, float seconds)
+        private void Run(float framesPerSecond, float seconds, System.Action afterFrame = null)
         {
             float frameTime = 1f / framesPerSecond;
             float physicsClock = 0f;
@@ -52,6 +52,7 @@ namespace Game.Tests.Movement
                     _unit.transform.position += (Vector3)(velocity * PhysicsStep);
                 }
                 _world.Update(frameTime);
+                afterFrame?.Invoke();
             }
         }
 
@@ -76,6 +77,25 @@ namespace Game.Tests.Movement
             Run(framesPerSecond, seconds: 4f);
 
             AssertArrivedAndStopped();
+        }
+
+        [TestCase(60f)]
+        [TestCase(350f)]
+        public void HairpinPath_UnitVisitsTheCornerBeforeTurningBack(float framesPerSecond)
+        {
+            Vector3 corner = new(2f, 0f, 0f);
+            Vector3 end = new(0.5f, 0.3f, 0f);
+            ref MovementTargetComponent target = ref _world.GetComponentFromEntity<MovementTargetComponent>(_entity);
+            target.TargetPosition = end;
+            ref PathComponent path = ref _world.GetComponentFromEntity<PathComponent>(_entity);
+            path.PathPoints = new[] { Vector3.zero, corner, end };
+
+            float closestToCorner = float.MaxValue;
+            Run(framesPerSecond, seconds: 4f, afterFrame: () =>
+                closestToCorner = Mathf.Min(closestToCorner, Vector2.Distance(_unit.transform.position, corner)));
+
+            Assert.That(closestToCorner, Is.LessThan(0.15f), "cut the corner");
+            Assert.That(Vector2.Distance(_unit.transform.position, end), Is.LessThan(0.2f));
         }
 
         // The navigation mesh returns points at a small depth (z) while units sit at z = 0, and 2D physics
