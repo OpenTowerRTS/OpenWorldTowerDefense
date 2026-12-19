@@ -13,6 +13,8 @@ namespace Game.Tests.Architecture
         private static readonly Regex SystemDeclaration =
             new(@"class\s+\w+\s*:[^{]*\b(IGameSystem|IUpdatableSystem|IFixedUpdatableSystem|IBaseGameSystem)\b");
 
+        private static readonly Regex LineComment = new(@"//[^\n]*");
+
         private static IEnumerable<string> SystemSourceFiles()
             => Directory.EnumerateFiles(Path.Combine(Application.dataPath, "Scripts"), "*.cs", SearchOption.AllDirectories)
                 .Where(path => SystemDeclaration.IsMatch(File.ReadAllText(path)));
@@ -25,7 +27,7 @@ namespace Game.Tests.Architecture
         public void ADR005_NoSystemReadsGameBootstrap()
         {
             List<string> offenders = SystemSourceFiles()
-                .Where(path => File.ReadAllText(path).Contains("GameBootstrap."))
+                .Where(path => LineComment.Replace(File.ReadAllText(path), "").Contains("GameBootstrap."))
                 .Select(Path.GetFileName)
                 .ToList();
 

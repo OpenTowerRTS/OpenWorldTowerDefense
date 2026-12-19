@@ -8,9 +8,10 @@ Keep this file short: rules here load in every session. Detail lives in the file
 - Open-world tower defense / RTS. Unity **6000.3.14f1**, URP 17.3, 2D (tilemaps, sprites), NavMeshPlus for pathfinding.
 - Gameplay runs on a **custom ECS-style `World`** (`Assets/Scripts/WorldState/World.cs`), not Unity Entities.
   The `com.unity.entities` package is installed but unused: do not write `Unity.Entities` code.
-- Loop: input writes commands to a double-buffered `CommandBuffer`; systems run in phases
-  (Command, DataProcessing, Presentation on `Update`; EventProcessing, Simulation on `FixedUpdate`);
-  systems emit events to a double-buffered `EventBuffer`. Buffer swaps are gated by version counters.
+- Loop: input writes commands to a double-buffered `CommandBuffer`; systems emit events to a
+  double-buffered `EventBuffer`. Each frame runs Command, EventProcessing, then Presentation on `Update`;
+  only Simulation (physics sync) runs on `FixedUpdate`. Each command and event is processed exactly once,
+  at most one frame after it arrives (`specs/world-loop/spec.md`).
   Overview: `docs/architecture/overview.md`.
 - Assemblies: `Game.Runtime` (`Assets/Scripts`), tests in `Assets/Tests/` (Editor-only asmdefs).
 
