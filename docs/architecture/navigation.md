@@ -68,8 +68,6 @@ Found by reading the code; not yet confirmed in play. Each has an issue.
 - **An ignored order does not keep the old one intact.** If a moving unit gets an unreachable order, the
   target and request are dropped but the old path stays. At the path's end velocity is never reset,
   because only a unit with a movement target is checked for arrival, so it drifts. ([#44](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/44))
-- **Two routes to the same service:** queries go through the injected path finder, cancellation through
-  the static `GameBootstrap.NavigationSystemManager` (against ADR-005). ([#48](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/48))
 - **No movement check:** any selected entity gets a move order, including ones without a movement
   component, which breaks `PathFollowingSystem`. ([#45](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/45))
 - **Stale paths:** a path is not invalidated when a new building blocks it (TODO in the code). ([#53](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/53))

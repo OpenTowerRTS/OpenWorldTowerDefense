@@ -41,7 +41,8 @@ by one owning system. An entity skipped because another was removed during itera
 - `World` stores one `ComponentPool<T>` per type in `ComponentRegistry`: dense arrays plus an
   entity-to-index dictionary, with swap-remove. This matches the intended sparse-set direction.
 - `World` also tracks which pools each entity is in, so unregistering an entity removes all its components.
-- `GameBootstrap` is the composition root: it creates the systems and puts each into a phase.
+- `GameBootstrap` is the composition root: it creates the systems, passes each the services it needs,
+  and puts each into a phase. No system reads `GameBootstrap`; `Assets/Tests/Architecture` fails if one does.
   Each system also registers itself in the World's type-to-system table in `Initialize`.
 - Selection state lives in the World as two lists (`selectedEntities`, `highlightEntities`), a quick
   stand-in until the player controller exists.
@@ -59,9 +60,6 @@ Presentation. `World.FixedUpdate` runs only Simulation and never touches the buf
 
 ## Gaps
 
-- **Systems reach services through static `GameBootstrap` fields** (Building, Highlight,
-  MovementCommandProcessing, PhysicSync), against ADR-005.
-  ([#49](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/49))
 - **Systems are registered twice:** in the World's system table and in a phase list.
   ([#50](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/50))
 - **Selection lives in the World.** ([#51](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/51))

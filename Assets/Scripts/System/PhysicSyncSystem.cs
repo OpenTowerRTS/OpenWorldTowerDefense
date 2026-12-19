@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using NavMeshPlus.Components;
 using UnityEngine;
@@ -6,6 +7,10 @@ using UnityEngine;
 public class PhysicSyncSystem : IGameSystem, IFixedUpdatableSystem
 {
     private World _world;
+    private readonly Action _markNavMeshDirty;
+
+    public PhysicSyncSystem(Action markNavMeshDirty) => _markNavMeshDirty = markNavMeshDirty;
+
     public void Initialize(World world)
     {
         _world = world;
@@ -63,7 +68,7 @@ public class PhysicSyncSystem : IGameSystem, IFixedUpdatableSystem
                 if (entityObject.TryGetComponent(out NavMeshModifier navMeshModifier))
                 {
                     // Mark NavMesh is dirty if the entity has a NavMeshModifer. This ensure the NavMesh is rebuilt
-                    GameBootstrap.NavigationSystemManager.MarkNavMeshDirty();
+                    _markNavMeshDirty();
                 }
             }
             else

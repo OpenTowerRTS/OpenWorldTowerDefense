@@ -69,10 +69,10 @@ public class GameBootstrap : MonoBehaviour
         MovementResolutionSystem movementResolutionSystem = new();
         PathFindingSystem pathFindingSystem = new(NavigationSystemManager.getPathFinder());
         PathFollowingSystem pathFollowingSystem = new();
-        PhysicSyncSystem physicSyncSystem = new();
+        PhysicSyncSystem physicSyncSystem = new(NavigationSystemManager.MarkNavMeshDirty);
         GridSnapSystem gridSnapSystem = new();
         GridMapSystem gridMapSystem = new();
-        BuildingSystem buildingSystem = new();
+        BuildingSystem buildingSystem = new(BuildingSystemManager, PlayerInputHandler, DefinitionDatabase);
 
         selectSystem.Initialize(World);
         highlightSystem.Initialize(World);

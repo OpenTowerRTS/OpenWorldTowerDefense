@@ -39,7 +39,7 @@ public class MovementCommandProcessingSystem : IGameSystem, IUpdatableSystem
                     // delete existingPathfindingRequest
                     if (_world.TryGetComponentFromEntity(entityId, out PathFindingRequest pathFindingRequest))
                     {
-                        GameBootstrap.NavigationSystemManager.getPathFinder().cancelPathQuery(pathFindingRequest.requestId);
+                        _pathFinder.cancelPathQuery(pathFindingRequest.requestId);
                         _world.RemoveComponentFromEntity<PathFindingRequest>(entityId);
                     }
 
