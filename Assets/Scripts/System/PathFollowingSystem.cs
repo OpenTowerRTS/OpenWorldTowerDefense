@@ -41,19 +41,33 @@ public class PathFollowingSystem : IGameSystem, IUpdatableSystem
                     pathComponent.CurrentPathIndex += 1;
                 }
 
-                //in C#, a method that returns ref T can be used in two different ways:
-                // As a reference (alias) to storage
-                // As a value obtained from that reference
+                if (currIndex < pathLength && HasReachedOrPassed(entityObject.transform.position, pathComponent.PathPoints[currIndex], movementComponent.CurrSpeed))
+                {
+                    pathComponent.ShouldAdvanceNextFrame = false;
+                    currIndex += 1;
+                    pathComponent.CurrentPathIndex += 1;
+                }
 
                 if (currIndex < pathLength)
                 {
-                    float dist = Vector3.Distance(entityObject.transform.position, pathComponent.PathPoints[currIndex]);
-                    Vector3 dir = Vector3.Normalize(pathComponent.PathPoints[currIndex] - entityObject.transform.position);
-                    movementComponent.CurrSpeed = dir * movementComponent.MaxSpeed;
-                    pathComponent.ShouldAdvanceNextFrame = movementComponent.CurrSpeed.magnitude * deltaTime > dist;
+                    Vector2 toWaypoint = (Vector2)pathComponent.PathPoints[currIndex] - (Vector2)entityObject.transform.position;
+                    movementComponent.CurrSpeed = toWaypoint.normalized * movementComponent.MaxSpeed;
+                    pathComponent.ShouldAdvanceNextFrame = movementComponent.MaxSpeed * deltaTime > toWaypoint.magnitude;
                 }
 
             }
         }
+    }
+
+    private const float ReachedDistance = 0.001f;
+
+    // Physics moves the unit only on physics ticks, which at high frame rates are many frames apart, so
+    // a unit can step past its waypoint between two checks. Moving away from it means it was passed.
+    // Only x and y count: path points sit at the navigation mesh's depth and 2D physics never moves in z.
+    private static bool HasReachedOrPassed(Vector2 position, Vector2 waypoint, Vector2 velocity)
+    {
+        Vector2 toWaypoint = waypoint - position;
+        return toWaypoint.sqrMagnitude <= ReachedDistance * ReachedDistance
+            || (velocity != Vector2.zero && Vector2.Dot(toWaypoint, velocity) <= 0f);
     }
 }

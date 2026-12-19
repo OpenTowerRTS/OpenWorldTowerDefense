@@ -25,7 +25,8 @@ public class MovementResolutionSystem : IGameSystem, IUpdatableSystem
             {
                 // Check if we reach the target and remove all the Movement related component.
                 // Or if we reach the end of the path
-                float dist = Vector3.Distance(entityObject.transform.position, movementTarget.TargetPosition);
+                // Only x and y count: 2D physics never moves a unit in z.
+                float dist = Vector2.Distance(entityObject.transform.position, movementTarget.TargetPosition);
                 ref MovementComponent movementComponent = ref _world.GetComponentFromEntity<MovementComponent>(entityId);
                 // Debug.Log($"MovementResolutionSystem: distance of entity {entityId}: {dist} with stop={movementComponent.ArrivalRadius}");
                 if (dist < movementComponent.ArrivalRadius || movementComponent.ShouldStopNextFrame ||
