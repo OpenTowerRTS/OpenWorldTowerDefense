@@ -41,8 +41,9 @@ namespace Game.Tests.Movement
             pathFinding.Initialize(_world);
             pathFollowing.Initialize(_world);
             _world.Phases[World.EWorldPhase.Command].AddSystem(commands);
-            _world.Phases[World.EWorldPhase.EventProcessing].AddSystem(resolution);
+            // Same order as GameBootstrap.
             _world.Phases[World.EWorldPhase.EventProcessing].AddSystem(pathFinding);
+            _world.Phases[World.EWorldPhase.EventProcessing].AddSystem(resolution);
             _world.Phases[World.EWorldPhase.EventProcessing].AddSystem(pathFollowing);
 
             _unit = AddUnit(Vector3.zero);
@@ -166,7 +167,7 @@ namespace Game.Tests.Movement
             Assert.That(furthestTowardX, Is.LessThan(0.05f), "used the replaced order's path");
         }
 
-        // The old path ending before the new one arrives used to drop the new order.
+        // The old path can end while the new search is still pending; the new order must survive that.
         [Test]
         public void R4_NewOrderNearTheEndOfThePath_IsNotLost()
         {
@@ -282,10 +283,11 @@ namespace Game.Tests.Movement
             Frame();
             AnswerLatest();
             Frame();
-            Frame();
 
             AssertHasNoOrder(_unit);
             Assert.That(Velocity(_unit), Is.EqualTo(Vector3.zero));
+            Frame();
+            Assert.That(Position(_unit), Is.EqualTo(Vector3.zero), "moved before stopping");
         }
 
         // --- Removal ---

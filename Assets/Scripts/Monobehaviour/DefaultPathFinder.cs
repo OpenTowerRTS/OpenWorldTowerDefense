@@ -108,7 +108,7 @@ public class DefaultPathFinder : MonoBehaviour, IPathFinder
         // Remove cancelRequest from pendingPathQueries
         pendingPathQueries.Remove(requestId);
 
-        // Spec: SPEC-unit-movement R-4
+        // Spec: SPEC-unit-movement R-4 R-13
         // Only a running search holds an agent; a queued or finished one has none to free.
         if (workingAgents.Remove(requestId, out NavMeshAgent agent))
         {

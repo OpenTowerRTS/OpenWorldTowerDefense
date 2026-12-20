@@ -54,8 +54,9 @@ related: [DES-unit-movement, ARCH-ecs-world, ARCH-commands-events]
        adds a path request component, submits the query.
     2. `PathFindingSystem` (`Update`): on a usable path adds the movement target and the path; on
        anything else only drops the request. It also cancels the query of a unit being removed.
-    3. `PathFollowingSystem`: points the velocity at the next waypoint.
-    4. `MovementResolutionSystem`: on arrival removes the target and path and zeroes velocity.
+    3. `MovementResolutionSystem`: on arrival removes the target and path and zeroes velocity. It runs
+       before path following, so a unit whose new path ends where it stands never moves.
+    4. `PathFollowingSystem`: points the velocity at the next waypoint.
     5. `PhysicSyncSystem`: copies velocity to `Rigidbody2D.linearVelocity`.
 
 ## Gaps

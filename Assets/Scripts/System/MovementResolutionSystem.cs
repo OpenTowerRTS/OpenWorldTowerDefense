@@ -15,7 +15,8 @@ public class MovementResolutionSystem : IGameSystem, IUpdatableSystem
     public void Shutdown() => Debug.Log("MovementResolutionSystem shutdown");
     public void Update(float deltaTime)
     {
-        // Only units get a movement target, so every entity here has a MovementComponent (SPEC-unit-movement INV-4).
+        // Spec: SPEC-unit-movement INV-4
+        // Only units get a movement target, so every entity here has a MovementComponent.
         IEnumerable<EntityID> entities = _world.GetEntitiesWithComponent<MovementTargetComponent>();
         // Debug.Log($"MovementResolutionSystem: processing {entities.Count()} entities");
         foreach (EntityID entityId in entities)
