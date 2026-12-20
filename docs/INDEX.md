@@ -45,6 +45,7 @@ Read this first; open only the files listed here.
 
 | ID | Status | Tier | Path | Summary |
 |---|---|---|---|---|
+| SPEC-unit-movement | verified | 2 | specs/unit-movement/spec.md | How a move order reaches units, replaces the current order at once, waits for its path, and how a unit walks the path and stops. |
 | SPEC-world-loop | verified | 0 | specs/world-loop/spec.md | The World's update loop: which phases run on which clock, when commands and events are read, and that each is read in exactly one frame. |
 
 ## Convention
@@ -73,4 +74,6 @@ Read this first; open only the files listed here.
 | Assets/Scripts/WorldState/GameBootstrap.cs | ARCH-ecs-world, SPEC-world-loop |
 | Assets/Scripts/WorldState/World.cs | ARCH-ecs-world, SPEC-world-loop |
 | Assets/Scripts/WorldState/WorldPhase.cs | ARCH-ecs-world, SPEC-world-loop |
+| Assets/Tests/Movement/MoveOrderTests.cs | SPEC-unit-movement |
+| Assets/Tests/Movement/PathFollowingFrameRateTests.cs | SPEC-unit-movement |
 | Assets/Tests/WorldLoop/WorldLoopTests.cs | SPEC-world-loop |

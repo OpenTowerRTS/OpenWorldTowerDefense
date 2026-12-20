@@ -223,8 +223,12 @@ public sealed class World
         return entityId;
     }
 
+    // Raised before the entity's components are removed, so listeners can still read them.
+    public event Action<EntityID> EntityUnregistering;
+
     public bool UnregisterEntity(EntityID entityId)
     {
+        EntityUnregistering?.Invoke(entityId);
         foreach (IComponentPool pool in _entityPools[entityId])
         {
             pool.Remove(entityId);

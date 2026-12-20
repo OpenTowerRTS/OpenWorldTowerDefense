@@ -11,41 +11,47 @@ public class PathFindingSystem : IGameSystem, IUpdatableSystem
     {
         _world = world;
         _world.AddSystem(this);
+        _world.EntityUnregistering += CancelSearch;
         Debug.Log("PathFindingSystem initialized");
     }
 
-    public void Shutdown() => Debug.Log("PathFindingSystem shutdown");
+    public void Shutdown()
+    {
+        _world.EntityUnregistering -= CancelSearch;
+        Debug.Log("PathFindingSystem shutdown");
+    }
 
     public void Update(float deltaTime)
     {
-        // For any system with a PathFindingRequest. Having a PathFindingRequest indicate that it has
-        // A MovementTarget. The reason why these 2 are separated is because The Request is transient. It will be removed once the path is found.
-        // But the MovementTarget will stay until the entity reach the target position.
-        // However, there are cases where the MovementTarget is simply not reachable so we need a way to stop the movement after we did our best.
         IEnumerable<EntityID> entities = _world.GetEntitiesWithComponent<PathFindingRequest>();
-
-        // PathFindingSystem now call NavigationSystemManager to request a path.
-        // TODO: The specific path also need differ based on unit
-        // But keep it simple for now. We will only create a Path with one point, which is the target position.
-        // Stuff to add: different path finder for different unit
         foreach (EntityID entityId in entities)
         {
-            PathFindingRequest pathFindingRequest = _world.GetComponentFromEntity<PathFindingRequest>(entityId);
-            PathRequestStatus requestStatus = _pathFinder.TryGetPathResult(pathFindingRequest.requestId, out Vector3[] pathResult);
-            if (requestStatus == PathRequestStatus.Completed)
+            PathFindingRequest request = _world.GetComponentFromEntity<PathFindingRequest>(entityId);
+            PathRequestStatus status = _pathFinder.TryGetPathResult(request.requestId, out Vector3[] path);
+            if (status == PathRequestStatus.Pending)
             {
-                // Ignore null path. This means that the destination is unreachable
-                // Force remove the movement target. This movement target is now meaningless since you can't reach it.
-                PathComponent newPathComponent = new(pathResult, 0);
-                _world.AddComponentToEntity<PathComponent>(entityId, newPathComponent);
-                _world.RemoveComponentFromEntity<PathFindingRequest>(entityId);
+                continue;
             }
-            else if (requestStatus == PathRequestStatus.Unreachable)
+
+            _world.RemoveComponentFromEntity<PathFindingRequest>(entityId);
+
+            // Spec: SPEC-unit-movement R-7 R-8
+            // An unreachable or unusable result leaves the unit stopped, with no order.
+            if (status == PathRequestStatus.Completed && path is { Length: > 0 })
             {
-                Debug.Log("Path result Remove PathRequest");
-                _world.RemoveComponentFromEntity<PathFindingRequest>(entityId);
-                _world.RemoveComponentFromEntity<MovementTargetComponent>(entityId);
+                // Spec: SPEC-unit-movement R-6
+                _world.AddComponentToEntity(entityId, new MovementTargetComponent(request.EndPosition));
+                _world.AddComponentToEntity(entityId, new PathComponent(path, 0));
             }
+        }
+    }
+
+    // Spec: SPEC-unit-movement R-13
+    private void CancelSearch(EntityID entityId)
+    {
+        if (_world.TryGetComponentFromEntity(entityId, out PathFindingRequest request))
+        {
+            _pathFinder.cancelPathQuery(request.requestId);
         }
     }
 }

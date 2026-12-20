@@ -92,8 +92,11 @@ public class GameBootstrap : MonoBehaviour
         World.Phases[World.EWorldPhase.Command].AddSystem(movementCommandProcessingSystem);
         // Spec: SPEC-world-loop R-4
         World.Phases[World.EWorldPhase.Command].AddSystem(gridMapSystem);
-        World.Phases[World.EWorldPhase.EventProcessing].AddSystem(movementResolutionSystem);
+        // Spec: SPEC-unit-movement R-11
+        // A path read this frame is checked for arrival before path following can set a velocity, so a
+        // unit already at its destination never moves.
         World.Phases[World.EWorldPhase.EventProcessing].AddSystem(pathFindingSystem);
+        World.Phases[World.EWorldPhase.EventProcessing].AddSystem(movementResolutionSystem);
         World.Phases[World.EWorldPhase.EventProcessing].AddSystem(pathFollowingSystem);
         World.Phases[World.EWorldPhase.Simulation].AddSystem(physicSyncSystem);
 

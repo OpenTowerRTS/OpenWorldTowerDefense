@@ -15,7 +15,8 @@ public class MovementResolutionSystem : IGameSystem, IUpdatableSystem
     public void Shutdown() => Debug.Log("MovementResolutionSystem shutdown");
     public void Update(float deltaTime)
     {
-        // We make sure in CommandPhase that only object with MovementComponent  can have a MovementTargetComponent
+        // Spec: SPEC-unit-movement INV-4
+        // Only units get a movement target, so every entity here has a MovementComponent.
         IEnumerable<EntityID> entities = _world.GetEntitiesWithComponent<MovementTargetComponent>();
         // Debug.Log($"MovementResolutionSystem: processing {entities.Count()} entities");
         foreach (EntityID entityId in entities)
@@ -23,6 +24,7 @@ public class MovementResolutionSystem : IGameSystem, IUpdatableSystem
             MovementTargetComponent movementTarget = _world.GetComponentFromEntity<MovementTargetComponent>(entityId);
             if (_world.GetEntityObject(entityId, out GameObject entityObject))
             {
+                // Spec: SPEC-unit-movement R-11
                 // Check if we reach the target and remove all the Movement related component.
                 // Or if we reach the end of the path
                 // Only x and y count: 2D physics never moves a unit in z.
@@ -41,11 +43,5 @@ public class MovementResolutionSystem : IGameSystem, IUpdatableSystem
                 movementComponent.ShouldStopNextFrame = movementComponent.CurrSpeed.magnitude * deltaTime > dist;
             }
         }
-
-        // At the moment, we have handling for updating the MovementTargetComponent. Meaning that an entity receive a new MovementTarget
-        // Even though the old MovementTarget is not yet reached.
-        // TODO: we don't have handling cancelling Movement all together.
-        // 2 things can be done: either we can add a new CancellingMovemenentEvent + Command that will remove the MovementTarget right away
-        // Or We can add a flag to MovementTargetComponent to indicate that the movement is cancelled. And then we can remove the MovementTargetComponent in this system.
     }
 }

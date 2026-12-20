@@ -1,5 +1,4 @@
 ﻿using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 public class MovementCommandProcessingSystem : IGameSystem, IUpdatableSystem
@@ -18,39 +17,62 @@ public class MovementCommandProcessingSystem : IGameSystem, IUpdatableSystem
 
     public void Update(float deltaTime)
     {
-        if (_world.Commands.GetCommands(out List<MoveCommand> movementCommands) && movementCommands.Count > 0)
+        if (!_world.Commands.GetCommands(out List<MoveCommand> movementCommands))
         {
-            Debug.Log($"MovementCommandProcessingSystem received {movementCommands.Count} MoveCommand(s)");
-            foreach (MoveCommand command in movementCommands)
+            return;
+        }
+
+        // Spec: SPEC-unit-movement R-3
+        // Commands are handled in arrival order, so a later order replaces an earlier one.
+        foreach (MoveCommand command in movementCommands)
+        {
+            foreach (EntityID entityId in command.TargetEntityIDs)
             {
-                foreach (EntityID entityId in command.TargetEntityIDs)
+                // Spec: SPEC-unit-movement R-2 INV-4 R-13
+                // Entities that cannot move, and units removed since the click, ignore the order.
+                if (!_world.TryGetComponentFromEntity(entityId, out MovementComponent _) ||
+                    !_world.GetEntityObject(entityId, out GameObject entityObject))
                 {
-                    // Add or update the MovementTargetComponent for the entity with the target position from the command
-                    if (!_world.TryGetComponentFromEntity(entityId, out MovementTargetComponent _))
-                    {
-                        _world.AddComponentToEntity(entityId, new MovementTargetComponent(command.TargetPosition));
-                    }
-                    else
-                    {
-                        ref MovementTargetComponent movementTargetComponentRef = ref _world.GetComponentFromEntity<MovementTargetComponent>(entityId);
-                        movementTargetComponentRef.TargetPosition = command.TargetPosition;
-                    }
-
-                    // delete existingPathfindingRequest
-                    if (_world.TryGetComponentFromEntity(entityId, out PathFindingRequest pathFindingRequest))
-                    {
-                        _pathFinder.cancelPathQuery(pathFindingRequest.requestId);
-                        _world.RemoveComponentFromEntity<PathFindingRequest>(entityId);
-                    }
-
-                    // Submit a new pathfinding request for the entity
-                    _world.GetEntityObject(entityId, out GameObject entityObject);
-                    PathFindingRequest newPathfindingRequest = new((Vector2)entityObject.transform.position, (Vector2)command.TargetPosition, RequestIdGenerator.GenerateID());
-                    _world.AddComponentToEntity(entityId, newPathfindingRequest);
-                    PathQuery newPathQuery = new(newPathfindingRequest.StartPosition, newPathfindingRequest.EndPosition, newPathfindingRequest.requestId);
-                    _pathFinder.submitPathQuery(newPathQuery);
+                    continue;
                 }
+
+                EndCurrentOrder(entityId);
+                RequestPath(entityId, entityObject.transform.position, command.TargetPosition);
             }
         }
+    }
+
+    // Spec: SPEC-unit-movement R-4
+    // The unit stops and forgets the old order whether it was waiting or walking, so neither its path
+    // nor a late search result can be used.
+    private void EndCurrentOrder(EntityID entityId)
+    {
+        if (_world.TryGetComponentFromEntity(entityId, out PathFindingRequest request))
+        {
+            _pathFinder.cancelPathQuery(request.requestId);
+            _world.RemoveComponentFromEntity<PathFindingRequest>(entityId);
+        }
+
+        if (_world.TryGetComponentFromEntity(entityId, out PathComponent _))
+        {
+            _world.RemoveComponentFromEntity<PathComponent>(entityId);
+        }
+
+        if (_world.TryGetComponentFromEntity(entityId, out MovementTargetComponent _))
+        {
+            _world.RemoveComponentFromEntity<MovementTargetComponent>(entityId);
+        }
+
+        ref MovementComponent movement = ref _world.GetComponentFromEntity<MovementComponent>(entityId);
+        movement.CurrSpeed = Vector3.zero;
+        movement.ShouldStopNextFrame = false;
+    }
+
+    // Spec: SPEC-unit-movement R-5
+    private void RequestPath(EntityID entityId, Vector2 start, Vector2 destination)
+    {
+        PathFindingRequest request = new(start, destination, RequestIdGenerator.GenerateID());
+        _world.AddComponentToEntity(entityId, request);
+        _pathFinder.submitPathQuery(new PathQuery(request.StartPosition, request.EndPosition, request.requestId));
     }
 }

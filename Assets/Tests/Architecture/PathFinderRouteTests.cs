@@ -44,6 +44,8 @@ namespace Game.Tests.Architecture
             system.Initialize(_world);
             _world.Phases[World.EWorldPhase.Command].AddSystem(system);
             EntityID unit = _world.RegisterEntity(_unit);
+            // Only entities that can move take move orders (SPEC-unit-movement R-2).
+            _world.AddComponentToEntity(unit, new MovementComponent(3f, 0.1f));
 
             _world.Commands.AddCommand(new MoveCommand(new List<EntityID> { unit }, new Vector3(3, 0, 0)));
             _world.Update(0.016f);

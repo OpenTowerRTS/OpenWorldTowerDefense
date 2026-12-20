@@ -3,12 +3,14 @@ using UnityEngine;
 
 public readonly struct MoveCommand : ICommand
 {
-    public List<EntityID> TargetEntityIDs { get; }
+    public IReadOnlyList<EntityID> TargetEntityIDs { get; }
     public Vector3 TargetPosition { get; }
 
-    public MoveCommand(List<EntityID> targetEntityIDs, Vector3 targetPosition)
+    // Spec: SPEC-unit-movement R-1
+    // Callers pass the live selection, which can change before the command is processed.
+    public MoveCommand(IEnumerable<EntityID> targetEntityIDs, Vector3 targetPosition)
     {
-        TargetEntityIDs = targetEntityIDs;
+        TargetEntityIDs = new List<EntityID>(targetEntityIDs);
         TargetPosition = targetPosition;
     }
 }
