@@ -21,12 +21,9 @@ Select a character and click a destination. The character moves there, avoiding 
 
 - With a unit selected, **left-click** on open ground to send it there.
 - Only units that can move take the order; a selected building ignores it.
-  ([#45](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/45))
 - The unit walks around buildings and other obstacles, and stops when it arrives.
-- A new order given while moving replaces the old one.
-- **Unreachable destination (today):** the order is ignored. A unit that was already moving keeps its
-  current order. ([#44](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/44) fixes a unit
-  that drifts in this case.)
+- A new order replaces the old one at once: the unit stops, then walks as soon as its new path is found.
+- **Unreachable destination (today):** the order is ignored and the unit stays stopped.
 
 ## Planned
 
