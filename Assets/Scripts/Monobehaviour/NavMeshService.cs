@@ -19,7 +19,7 @@ public class NavMeshService : MonoBehaviour
         }
         _navMeshInstance.BuildNavMesh();
         _pathFinder = Instantiate(defaultPathFinderPrefab, transform).GetComponent<DefaultPathFinder>();
-        Debug.Log("NavigationSystemTest: Initialized");
+        Debug.Log("NavMeshService: Initialized");
     }
 
     public void Update()

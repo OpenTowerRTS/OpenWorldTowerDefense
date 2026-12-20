@@ -105,7 +105,7 @@ public class PlayerInputHandler : MonoBehaviour
             return;
         }
         BuildingDefinition buildingDefinition = GameBootstrap.DefinitionDatabase.GetBuildingDefinition(GameBootstrap.BuildingService.BuildingId.Value);
-        Vector3 placementPosition = GameBootstrap.BuildingService.GetBuildingPlacementWorldPosition(); // Assuming the BuildingService has a position for placement
+        Vector3 placementPosition = GameBootstrap.BuildingService.GetBuildingPlacementWorldPosition();
         Vector2 gridPosition = GridUtils.WorldToGrid(placementPosition);
         List<Vector2Int> occupiedTiles = GridUtils.offsetGridPoints(buildingDefinition.GridOccupancy.ToList(), new Vector2Int(Mathf.FloorToInt(gridPosition.x), Mathf.FloorToInt(gridPosition.y)));
         if (GameBootstrap.World.GridMap.isOccupied(occupiedTiles))
