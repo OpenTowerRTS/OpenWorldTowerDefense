@@ -8,7 +8,6 @@ public class HealthUISystem : IGameSystem, IUpdatableSystem
     public void Initialize(World world)
     {
         _world = world;
-        _world.AddSystem(this);
         Debug.Log("HealthUISystem initialized");
     }
 

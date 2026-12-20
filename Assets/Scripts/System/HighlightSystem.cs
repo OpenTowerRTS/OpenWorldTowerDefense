@@ -4,14 +4,15 @@ using UnityEngine;
 public class HighlightSystem : IUpdatableSystem, IGameSystem
 {
     private World _world;
+    private List<EntityID> _highlighted = new();
+
     public void Initialize(World world)
     {
         _world = world;
-        _world.AddSystem(this);
         Debug.Log("HighlightSystem initialized");
     }
 
-    public void Shutdown() => _world.highlightEntities.Clear();
+    public void Shutdown() => _highlighted.Clear();
 
     public void Update(float deltaTime)
     {
@@ -24,7 +25,7 @@ public class HighlightSystem : IUpdatableSystem, IGameSystem
                 IReadOnlyList<EntityID> entityIDs = highlightEvent.EntityIDs;
 
                 // unhighlight previously highlighted entities
-                foreach (EntityID entityId in _world.highlightEntities)
+                foreach (EntityID entityId in _highlighted)
                 {
                     // Logic to unhighlight the entity, e.g., remove highlight component or change material
                     if (_world.GetEntityObject(entityId, out GameObject entityObject))
@@ -35,9 +36,9 @@ public class HighlightSystem : IUpdatableSystem, IGameSystem
                         }
                     }
                 }
-                _world.highlightEntities = new List<EntityID>(entityIDs);
+                _highlighted = new List<EntityID>(entityIDs);
                 Debug.Log($"HighlightSystem received HighlightEntitiesEvent for EntityIDs: {string.Join(", ", entityIDs)}");
-                foreach (EntityID entityID in _world.highlightEntities)
+                foreach (EntityID entityID in _highlighted)
                 {
                     // Logic to highlight the entity, e.g., add highlight component or change material
                     if (_world.GetEntityObject(entityID, out GameObject entityObject))

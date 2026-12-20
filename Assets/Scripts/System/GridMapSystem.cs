@@ -9,7 +9,6 @@ public class GridMapSystem : IUpdatableSystem, IGameSystem
     public void Initialize(World world)
     {
         _world = world;
-        _world.AddSystem(this);
         _gridMap = _world.GridMap;
         Debug.Log("GridMapSystem initialized");
     }

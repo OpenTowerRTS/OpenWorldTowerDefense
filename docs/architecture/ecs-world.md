@@ -43,9 +43,11 @@ by one owning system. An entity skipped because another was removed during itera
 - `World` also tracks which pools each entity is in, so unregistering an entity removes all its components.
 - `GameBootstrap` is the composition root: it creates the systems, passes each the services it needs,
   and puts each into a phase. No system reads `GameBootstrap`; `Assets/Tests/Architecture` fails if one does.
-  Each system also registers itself in the World's type-to-system table in `Initialize`.
-- Selection state lives in the World as two lists (`selectedEntities`, `highlightEntities`), a quick
-  stand-in until the player controller exists.
+  A system is registered in one place: the phase it runs in (`World.AddSystem(phase, system)`, or the
+  phase's own `AddSystem`). The World has no separate type-to-system table.
+- Selection lives in `PlayerSelection` (player control), created by `GameBootstrap` and passed to
+  `SelectSystem`; the input handler reads it to give move orders. `HighlightSystem` keeps its own list of
+  what it has highlighted. The World holds no selection state.
 - Four phases, as intended. Loop rules: `specs/world-loop/spec.md`.
 
 | Phase           | Clock         | Systems                                              |
@@ -60,8 +62,5 @@ Presentation. `World.FixedUpdate` runs only Simulation and never touches the buf
 
 ## Gaps
 
-- **Systems are registered twice:** in the World's system table and in a phase list.
-  ([#50](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/50))
-- **Selection lives in the World.** ([#51](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/51))
 - The `com.unity.entities` package is installed but unused (ADR-007, custom ECS instead of Unity Entities).
   ([#63](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/63))

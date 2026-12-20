@@ -20,7 +20,7 @@ namespace Game.Tests.WorldLoop
             _log = new List<string>();
         }
 
-        private void AddTo(World.EWorldPhase phase, IGameSystem system) => _world.Phases[phase].AddSystem(system);
+        private void AddTo(World.EWorldPhase phase, IGameSystem system) => _world.AddSystem(phase, system);
 
         private void RunFrames(int count)
         {

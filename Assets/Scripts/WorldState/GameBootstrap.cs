@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using Game.PlayerControl;
 using UnityEngine;
 
 public class GameBootstrap : MonoBehaviour
@@ -24,6 +25,7 @@ public class GameBootstrap : MonoBehaviour
     [SerializeField]
     private PlayerInputHandler playerInputHandler;
     public static PlayerInputHandler PlayerInputHandler { get; set; }
+    public static PlayerSelection PlayerSelection { get; private set; }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     private static GameBootstrap _staticGameBootstrap;
     public void Awake()
@@ -37,6 +39,7 @@ public class GameBootstrap : MonoBehaviour
 
         World = new World();
         World.Initialize();
+        PlayerSelection = new PlayerSelection();
         if (definitionDatabase != null)
         {
             DefinitionDatabase = definitionDatabase;
@@ -63,7 +66,7 @@ public class GameBootstrap : MonoBehaviour
     public void Start()
     {
         // Temporary: Add SelectSystem to the world for testing. In the future, systems should be added and initialized by a Central Manager.
-        SelectSystem selectSystem = new();
+        SelectSystem selectSystem = new(PlayerSelection);
         HighlightSystem highlightSystem = new();
         MovementCommandProcessingSystem movementCommandProcessingSystem = new(NavigationSystemManager.getPathFinder());
         MovementResolutionSystem movementResolutionSystem = new();

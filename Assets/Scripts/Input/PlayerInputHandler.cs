@@ -136,12 +136,12 @@ public class PlayerInputHandler : MonoBehaviour
             GameBootstrap.World.Commands.AddCommand(new SelectCommand(entityView.EntityID));
         }
         // simple move command first. Will have to check if the hit point is on a walkable area or not.
-        else if (GameBootstrap.World.selectedEntities.Count > 0)
+        else if (GameBootstrap.PlayerSelection.Selected.Count > 0)
         {
             Vector3 worldPosition = Camera.main.ScreenToWorldPoint(mousePosition);
             Vector3 targetPosition = new(worldPosition.x, worldPosition.y, 0);
-            GameBootstrap.World.Commands.AddCommand(new MoveCommand(GameBootstrap.World.selectedEntities, targetPosition));
-            Debug.Log($"Added MoveCommand for selected entities to move to position: {targetPosition} for entities: {string.Join(", ", GameBootstrap.World.selectedEntities)}");
+            GameBootstrap.World.Commands.AddCommand(new MoveCommand(GameBootstrap.PlayerSelection.Selected, targetPosition));
+            Debug.Log($"Added MoveCommand for selected entities to move to position: {targetPosition} for entities: {string.Join(", ", GameBootstrap.PlayerSelection.Selected)}");
         }
     }
     public void RightClick(InputAction.CallbackContext context)

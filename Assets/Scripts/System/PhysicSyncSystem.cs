@@ -14,7 +14,6 @@ public class PhysicSyncSystem : IGameSystem, IFixedUpdatableSystem
     public void Initialize(World world)
     {
         _world = world;
-        _world.AddSystem(this);
         Debug.Log("PhysicSyncSystem initialized");
     }
 
