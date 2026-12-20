@@ -1,20 +1,22 @@
 ﻿using System.Collections.Generic;
 using Game.PlayerControl;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class GameBootstrap : MonoBehaviour
 {
     public static World World { get; private set; }
 
-    // Temporary leave this BuildingSystemManager variable in GameBootstrap for testing. In the future, we want a GameManager that handle GameBootStrap and other game management tasks.
-    [SerializeField]
-    private BuildingSystemManager buildingSystemManager;
-    public static BuildingSystemManager BuildingSystemManager { get; private set; }
+    // Temporary leave this BuildingService variable in GameBootstrap for testing. In the future, we want a GameManager that handle GameBootStrap and other game management tasks.
+    // FormerlySerializedAs keeps the reference already assigned in saved scenes.
+    [SerializeField, FormerlySerializedAs("buildingSystemManager")]
+    private BuildingService buildingService;
+    public static BuildingService BuildingService { get; private set; }
 
-    // Similarly, Temporary leave this BuildingSystemManager variable in GameBootstrap for testing.
-    [SerializeField]
-    private NavigationSystemManager navigationSystemManager;
-    public static NavigationSystemManager NavigationSystemManager { get; private set; }
+    // Similarly, Temporary leave this NavMeshService variable in GameBootstrap for testing.
+    [SerializeField, FormerlySerializedAs("navigationSystemManager")]
+    private NavMeshService navMeshService;
+    public static NavMeshService NavMeshService { get; private set; }
 
     // Temporary leave this definitionDatabase variable in GameBootstrap for testing. In the future, we want a GameManager that handle GameBootStrap and other game management tasks.
     // In fact, The World should live in GameManager, not in GameBootstrap. GameBootstrap should only be responsible for initializing the World and other systems, and then pass the World to GameManager.
@@ -46,14 +48,14 @@ public class GameBootstrap : MonoBehaviour
             DefinitionDatabase.Initialize();
         }
 
-        if (buildingSystemManager != null)
+        if (buildingService != null)
         {
-            BuildingSystemManager = buildingSystemManager;
+            BuildingService = buildingService;
         }
 
-        if (navigationSystemManager != null)
+        if (navMeshService != null)
         {
-            NavigationSystemManager = navigationSystemManager;
+            NavMeshService = navMeshService;
         }
 
         if (playerInputHandler != null)
@@ -68,14 +70,14 @@ public class GameBootstrap : MonoBehaviour
         // Temporary: Add SelectSystem to the world for testing. In the future, systems should be added and initialized by a Central Manager.
         SelectSystem selectSystem = new(PlayerSelection);
         HighlightSystem highlightSystem = new();
-        MovementCommandProcessingSystem movementCommandProcessingSystem = new(NavigationSystemManager.getPathFinder());
+        MovementCommandProcessingSystem movementCommandProcessingSystem = new(NavMeshService.getPathFinder());
         MovementResolutionSystem movementResolutionSystem = new();
-        PathFindingSystem pathFindingSystem = new(NavigationSystemManager.getPathFinder());
+        PathFindingSystem pathFindingSystem = new(NavMeshService.getPathFinder());
         PathFollowingSystem pathFollowingSystem = new();
-        PhysicSyncSystem physicSyncSystem = new(NavigationSystemManager.MarkNavMeshDirty);
+        PhysicSyncSystem physicSyncSystem = new(NavMeshService.MarkNavMeshDirty);
         GridSnapSystem gridSnapSystem = new();
         GridMapSystem gridMapSystem = new();
-        BuildingSystem buildingSystem = new(BuildingSystemManager, PlayerInputHandler, DefinitionDatabase);
+        BuildingSystem buildingSystem = new(BuildingService, PlayerInputHandler, DefinitionDatabase);
 
         selectSystem.Initialize(World);
         highlightSystem.Initialize(World);

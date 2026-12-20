@@ -99,13 +99,13 @@ public class PlayerInputHandler : MonoBehaviour
 
     private void HandleByBuildingPlacement()
     {
-        if (GameBootstrap.BuildingSystemManager.BuildingId == null)
+        if (GameBootstrap.BuildingService.BuildingId == null)
         {
             Debug.LogError("BuildingId is null. Cannot place building.");
             return;
         }
-        BuildingDefinition buildingDefinition = GameBootstrap.DefinitionDatabase.GetBuildingDefinition(GameBootstrap.BuildingSystemManager.BuildingId.Value);
-        Vector3 placementPosition = GameBootstrap.BuildingSystemManager.GetBuildingPlacementWorldPosition(); // Assuming the BuildingSystemManager has a position for placement
+        BuildingDefinition buildingDefinition = GameBootstrap.DefinitionDatabase.GetBuildingDefinition(GameBootstrap.BuildingService.BuildingId.Value);
+        Vector3 placementPosition = GameBootstrap.BuildingService.GetBuildingPlacementWorldPosition(); // Assuming the BuildingService has a position for placement
         Vector2 gridPosition = GridUtils.WorldToGrid(placementPosition);
         List<Vector2Int> occupiedTiles = GridUtils.offsetGridPoints(buildingDefinition.GridOccupancy.ToList(), new Vector2Int(Mathf.FloorToInt(gridPosition.x), Mathf.FloorToInt(gridPosition.y)));
         if (GameBootstrap.World.GridMap.isOccupied(occupiedTiles))
@@ -115,9 +115,9 @@ public class PlayerInputHandler : MonoBehaviour
         }
         else
         {
-            GameBootstrap.World.Commands.AddCommand(new PlaceBuildingCommand(GameBootstrap.BuildingSystemManager.BuildingId.Value, placementPosition));
+            GameBootstrap.World.Commands.AddCommand(new PlaceBuildingCommand(GameBootstrap.BuildingService.BuildingId.Value, placementPosition));
             Debug.Log($"PlaceBuildingCommand to place building at position: {gridPosition}");
-            GameBootstrap.BuildingSystemManager.UnsetBuildingId(); // Clear the building ID after placing the building
+            GameBootstrap.BuildingService.UnsetBuildingId(); // Clear the building ID after placing the building
             CurrentInputMode = InputMode.None; // Reset to None after placing the building
         }
 

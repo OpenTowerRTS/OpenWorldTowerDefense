@@ -34,7 +34,7 @@ related: [ARCH-ecs-world, ARCH-navigation]
   for distance checks. So Unity holds position, and ECS holds velocity and targets.
 - `HealthUISystem` reads health components and updates each object's health bar: presentation reads ECS,
   never the other way round.
-- `PlayerInputHandler` and `BuildingSystemManager` are `MonoBehaviour`s; `BuildingSystem` switches the
+- `PlayerInputHandler` and `BuildingService` are `MonoBehaviour`s; `BuildingSystem` switches the
   input mode on `PlayerInputHandler` directly.
 - Assemblies: `Game.Runtime` for game code and an Editor-only test assembly.
 

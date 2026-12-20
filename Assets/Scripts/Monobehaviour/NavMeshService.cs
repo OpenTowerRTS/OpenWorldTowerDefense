@@ -1,6 +1,6 @@
 ﻿using NavMeshPlus.Components;
 using UnityEngine;
-public class NavigationSystemManager : MonoBehaviour
+public class NavMeshService : MonoBehaviour
 {
     [SerializeField]
     private GameObject navMeshObjectPrefab;
@@ -26,7 +26,7 @@ public class NavigationSystemManager : MonoBehaviour
     {
         if (_isNavMeshDirty)
         {
-            Debug.Log("NavigationSystemManager: Rebuilding NavMesh because it is marked as dirty.");
+            Debug.Log("NavMeshService: Rebuilding NavMesh because it is marked as dirty.");
             _navMeshInstance.BuildNavMesh();
             _isNavMeshDirty = false;
         }
