@@ -22,8 +22,6 @@ public class BuildingSystem : IUpdatableSystem, IGameSystem
         Debug.Log("BuildingSystem initialized");
     }
 
-    public void Shutdown() { }
-
     public void Update(float deltaTime)
     {
         if (_world.Commands.GetCommands<SelectBuildingToBuildCommand>(out List<SelectBuildingToBuildCommand> selectBuildingCommands))

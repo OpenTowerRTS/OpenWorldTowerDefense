@@ -4,7 +4,7 @@ using UnityEngine;
 public class HighlightSystem : IUpdatableSystem, IGameSystem
 {
     private World _world;
-    private List<EntityID> _highlighted = new();
+    private readonly List<EntityID> _highlighted = new();
 
     public void Initialize(World world)
     {
@@ -36,7 +36,8 @@ public class HighlightSystem : IUpdatableSystem, IGameSystem
                         }
                     }
                 }
-                _highlighted = new List<EntityID>(entityIDs);
+                _highlighted.Clear();
+                _highlighted.AddRange(entityIDs);
                 Debug.Log($"HighlightSystem received HighlightEntitiesEvent for EntityIDs: {string.Join(", ", entityIDs)}");
                 foreach (EntityID entityID in _highlighted)
                 {
