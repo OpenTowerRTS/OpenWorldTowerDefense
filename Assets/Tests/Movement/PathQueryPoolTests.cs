@@ -92,6 +92,51 @@ namespace Game.Tests.Movement
         }
 
         [Test]
+        public void R6_QueuedQueries_StartInSubmitOrder()
+        {
+            Vector3 c = new(3, 0, 0);
+            SubmitRunning(A);
+            Submit(B);
+            Submit(c);
+
+            _agent.Finish(PathToA);
+            _pool.Update();
+
+            Assert.That(_agent.Destinations, Is.EqualTo(new[] { A, B }));
+        }
+
+        [Test]
+        public void R6_EachAgentRunsOneQueryAtATime()
+        {
+            FakeSearchAgent second = new();
+            _pool.AddAgent(second);
+            Vector3 c = new(3, 0, 0);
+            RequestId first = Submit(A);
+            RequestId middle = Submit(B);
+            RequestId last = Submit(c);
+            _pool.Update();
+
+            Assert.That(_agent.Destinations, Is.EqualTo(new[] { A }));
+            Assert.That(second.Destinations, Is.EqualTo(new[] { B }));
+            Assert.That(_pool.IdleAgentCount, Is.EqualTo(0));
+
+            second.Finish(PathToA);
+            _pool.Update();
+
+            Assert.That(second.Destinations, Is.EqualTo(new[] { B, c }));
+            Assert.That(Read(middle), Is.EqualTo(PathRequestStatus.Completed));
+            Assert.That(Read(first), Is.EqualTo(PathRequestStatus.Pending));
+
+            _agent.Finish(PathToA);
+            second.Finish(null);
+            _pool.Update();
+
+            Assert.That(Read(first), Is.EqualTo(PathRequestStatus.Completed));
+            Assert.That(Read(last), Is.EqualTo(PathRequestStatus.Unreachable));
+            Assert.That(_pool.IdleAgentCount, Is.EqualTo(2));
+        }
+
+        [Test]
         public void R6_RunningQuery_IsPendingAndHoldsItsAgent()
         {
             RequestId running = SubmitRunning(A);
