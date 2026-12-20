@@ -45,13 +45,15 @@ related: [DES-unit-movement, ARCH-ecs-world, ARCH-commands-events]
   when it adds a collider to a newly placed building.
 - `DefaultPathFinder` implements `IPathFinder` with a pool of 4 agents and a first-in, first-out queue.
   Each `Update` it collects finished agents and assigns waiting queries. A complete path returns its
-  corners; a partial path is reported as unreachable.
+  corners; a partial or invalid path, or one with no corners, is reported as unreachable. Cancelling
+  works whether the query is queued, running or finished.
 - The caller creates the request ID; submitting does not return one.
 - ECS side:
-    1. `MovementCommandProcessingSystem` (`Update`): sets the movement target, cancels any previous
-       request, adds a path request component, submits the query.
-    2. `PathFindingSystem` (`Update`): on completion stores the path; on unreachable drops the
-       request and the movement target.
+    1. `MovementCommandProcessingSystem` (`Update`): skips entities without a movement component,
+       ends the unit's current order (cancels its query, removes path and target, zeroes velocity),
+       adds a path request component, submits the query.
+    2. `PathFindingSystem` (`Update`): on a usable path adds the movement target and the path; on
+       anything else only drops the request. It also cancels the query of a unit being removed.
     3. `PathFollowingSystem`: points the velocity at the next waypoint.
     4. `MovementResolutionSystem`: on arrival removes the target and path and zeroes velocity.
     5. `PhysicSyncSystem`: copies velocity to `Rigidbody2D.linearVelocity`.
@@ -60,16 +62,9 @@ related: [DES-unit-movement, ARCH-ecs-world, ARCH-commands-events]
 
 Found by reading the code; not yet confirmed in play. Each has an issue.
 
-- **Cancelling can throw.** `cancelPathQuery` assumes the request is assigned to an agent. A second move
-  order that arrives while the first query is still queued, or finished but not yet read, hits a missing
-  key. Cancelling must work in every state. ([#42](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/42))
-- **Some results never arrive.** Only complete and partial paths produce a result. An invalid path
-  leaves the request pending forever; it should remove the request. ([#43](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/43))
-- **An ignored order does not keep the old one intact.** If a moving unit gets an unreachable order, the
-  target and request are dropped but the old path stays. At the path's end velocity is never reset,
-  because only a unit with a movement target is checked for arrival, so it drifts. ([#44](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/44))
-- **No movement check:** any selected entity gets a move order, including ones without a movement
-  component, which breaks `PathFollowingSystem`. ([#45](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/45))
+- **Movement components have several owners** (ADR-004 wants one): the path request is added by
+  `MovementCommandProcessingSystem` and removed by it and `PathFindingSystem`; the movement target and
+  path are removed by `MovementCommandProcessingSystem` and `MovementResolutionSystem`.
 - **Stale paths:** a path is not invalidated when a new building blocks it (TODO in the code). ([#53](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/53))
 - **Full NavMesh rebuilds** happen once per newly placed building, on the main thread. To try: update only
   the area around the building, or carve with an obstacle; smaller separate meshes if neither works.

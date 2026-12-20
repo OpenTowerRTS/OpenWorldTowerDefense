@@ -57,8 +57,6 @@ related: [ARCH-ecs-world, ARCH-ai-intent-workflow, ARCH-navigation, ADR-009]
 ## Gaps
 
 - **Group orders are not split yet:** one `MoveCommand` drives several units with no per-unit activity.
-- **The move order holds the live selection list,** not a copy.
-  ([#46](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/46))
 - **No outcomes on `main`.** The prototype on `AIFoundation` does not remove callbacks after delivery or
   when an entity is removed. ([#65](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/65))
 - **Not yet defined per command:** what counts as success or failure.

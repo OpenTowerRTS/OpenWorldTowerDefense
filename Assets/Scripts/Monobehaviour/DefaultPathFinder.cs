@@ -11,20 +11,13 @@ public class DefaultPathFinder : MonoBehaviour, IPathFinder
 
     private readonly int agentCount = 4;
 
-    private Dictionary<RequestId, PathQuery> pendingPathQueries;
-    private Queue<PathQuery> pathQueryQueue;
-    private Queue<NavMeshAgent> availableAgents;
-    private Dictionary<RequestId, NavMeshAgent> workingAgents;
-    private Dictionary<RequestId, Vector3[]> pathResults;
+    private readonly Dictionary<RequestId, PathQuery> pendingPathQueries = new();
+    private readonly Queue<PathQuery> pathQueryQueue = new();
+    private readonly Queue<NavMeshAgent> availableAgents = new();
+    private readonly Dictionary<RequestId, NavMeshAgent> workingAgents = new();
+    private readonly Dictionary<RequestId, Vector3[]> pathResults = new();
     private void Start()
     {
-        pendingPathQueries = new Dictionary<RequestId, PathQuery>();
-        pathQueryQueue = new Queue<PathQuery>();
-
-        availableAgents = new Queue<NavMeshAgent>();
-        workingAgents = new Dictionary<RequestId, NavMeshAgent>();
-        pathResults = new Dictionary<RequestId, Vector3[]>();
-
         for (int i = 0; i < agentCount; i++)
         {
             GameObject agentObject = Instantiate(agentPrefab, Vector3.zero, Quaternion.identity, transform);
@@ -44,21 +37,8 @@ public class DefaultPathFinder : MonoBehaviour, IPathFinder
                 continue;
             }
 
-            if (agent.pathStatus == NavMeshPathStatus.PathComplete)
-            {
-                pathResults[requestId] = (Vector3[])agent.path.corners.Clone();
-            }
-            // For simplicity if the target is not reachable, we will just return a null path
-            // The PathFindingSystem reading a null path will understand that it is not reachable
-
-            // TODO: we can also return a partial path if the target is not reachable, but it is not implemented yet
-            else if (agent.pathStatus == NavMeshPathStatus.PathPartial)
-            {
-                Debug.Log("Path result: PathPartial");
-                pathResults[requestId] = null;
-            }
+            pathResults[requestId] = ToPathResult(agent.pathStatus, agent.path.corners);
             completedRequests.Add(requestId);
-            // Remove completed request from workingAgents and pendingPathQueries
         }
 
         foreach (RequestId requestId in completedRequests)
@@ -84,6 +64,11 @@ public class DefaultPathFinder : MonoBehaviour, IPathFinder
             workingAgents[query.requestId] = agent;
         }
     }
+
+    // Spec: SPEC-unit-movement R-8
+    // Every finished search gets an answer; anything but a complete, non-empty path is unreachable (null).
+    public static Vector3[] ToPathResult(NavMeshPathStatus status, Vector3[] corners) =>
+        status == NavMeshPathStatus.PathComplete && corners is { Length: > 0 } ? (Vector3[])corners.Clone() : null;
 
     public void submitPathQuery(PathQuery request)
     {
@@ -123,11 +108,13 @@ public class DefaultPathFinder : MonoBehaviour, IPathFinder
         // Remove cancelRequest from pendingPathQueries
         pendingPathQueries.Remove(requestId);
 
-        // Force making the agent available if it is working on this request
-        NavMeshAgent agent = workingAgents[requestId];
-        workingAgents.Remove(requestId);
-        agent.ResetPath();
-        availableAgents.Enqueue(agent);
+        // Spec: SPEC-unit-movement R-4
+        // Only a running search holds an agent; a queued or finished one has none to free.
+        if (workingAgents.Remove(requestId, out NavMeshAgent agent))
+        {
+            agent.ResetPath();
+            availableAgents.Enqueue(agent);
+        }
 
         // Remove the result as well if any
         pathResults.Remove(requestId);

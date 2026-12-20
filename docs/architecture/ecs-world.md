@@ -63,7 +63,5 @@ Presentation. `World.FixedUpdate` runs only Simulation and never touches the buf
 - **Systems are registered twice:** in the World's system table and in a phase list.
   ([#50](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/50))
 - **Selection lives in the World.** ([#51](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/51))
-- **Movement's allowed component combinations are not written down** (ADR-004).
-  ([#44](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/44))
 - The `com.unity.entities` package is installed but unused (ADR-007, custom ECS instead of Unity Entities).
   ([#63](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/63))
