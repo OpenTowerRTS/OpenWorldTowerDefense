@@ -15,13 +15,13 @@ public class PathFindingSystem : IGameSystem, IUpdatableSystem, IPathRequests
     public void Initialize(World world)
     {
         _world = world;
-        _world.EntityUnregistering += OnEntityUnregistering;
+        _world.EntityUnregistering += CancelPath;
         Debug.Log("PathFindingSystem initialized");
     }
 
     public void Shutdown()
     {
-        _world.EntityUnregistering -= OnEntityUnregistering;
+        _world.EntityUnregistering -= CancelPath;
         Debug.Log("PathFindingSystem shutdown");
     }
 
@@ -34,12 +34,16 @@ public class PathFindingSystem : IGameSystem, IUpdatableSystem, IPathRequests
         _pathFinder.submitPathQuery(new PathQuery(request.StartPosition, request.EndPosition, request.requestId));
     }
 
+    // Spec: SPEC-unit-movement R-4 R-13
+    // Also runs when the entity is being removed, before the World drops its components.
     private void CancelPath(EntityID entity)
     {
-        if (CancelSearch(entity))
+        if (_world.TryGetComponentFromEntity(entity, out PathFindingRequest request))
         {
-            _world.RemoveComponentFromEntity<PathFindingRequest>(entity);
+            _pathFinder.cancelPathQuery(request.requestId);
         }
+
+        _world.RemoveComponentFromEntity<PathFindingRequest>(entity);
     }
 
     public void Update(float deltaTime)
@@ -63,20 +67,5 @@ public class PathFindingSystem : IGameSystem, IUpdatableSystem, IPathRequests
                 _world.Events.AddEvent(new PathFoundEvent(entityId, request.EndPosition, path));
             }
         }
-    }
-
-    // Spec: SPEC-unit-movement R-13
-    // The World removes the request itself once the entity is gone.
-    private void OnEntityUnregistering(EntityID entity) => CancelSearch(entity);
-
-    private bool CancelSearch(EntityID entity)
-    {
-        if (!_world.TryGetComponentFromEntity(entity, out PathFindingRequest request))
-        {
-            return false;
-        }
-
-        _pathFinder.cancelPathQuery(request.requestId);
-        return true;
     }
 }

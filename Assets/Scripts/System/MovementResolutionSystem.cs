@@ -18,15 +18,8 @@ public class MovementResolutionSystem : IGameSystem, IUpdatableSystem, IWalker
     // Spec: SPEC-unit-movement INV-1
     public void Stop(EntityID entity)
     {
-        if (_world.TryGetComponentFromEntity(entity, out MovementTargetComponent _))
-        {
-            _world.RemoveComponentFromEntity<MovementTargetComponent>(entity);
-        }
-
-        if (_world.TryGetComponentFromEntity(entity, out PathComponent _))
-        {
-            _world.RemoveComponentFromEntity<PathComponent>(entity);
-        }
+        _world.RemoveComponentFromEntity<MovementTargetComponent>(entity);
+        _world.RemoveComponentFromEntity<PathComponent>(entity);
 
         ref MovementComponent movement = ref _world.GetComponentFromEntity<MovementComponent>(entity);
         movement.CurrSpeed = Vector3.zero;
