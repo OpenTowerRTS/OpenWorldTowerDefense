@@ -61,7 +61,15 @@ Full loop and "done" criteria: `docs/conventions/workflow.md`.
 5. New code goes in a namespace. Follow `.editorconfig`; lint must pass.
 6. Comments say why, never what or what changed: no history (no "used to", "fixed", dates, issue numbers).
    Prefer code clear enough to need no comment. Build small reusable pieces, then combine them.
-7. Do not commit, push or open PRs unless the human asks.
+   Never write a wrapper that only forwards to another function: call the target directly, so the
+   stack stays easy to trace. If the same behaviour takes less code, write less: code is a liability.
+7. Do not commit, push or open PRs unless the human asks. Commit freely while working, but before
+   opening a PR squash the branch to one commit whose message matches the PR description, and keep it
+   one commit after review fixes (amend, then `git push --force-with-lease`). PRs are squash-merged,
+   so several commit messages would pile up in the merge commit.
+8. One pull request does one thing: one issue or one change. Split unrelated changes into separate
+   branches and PRs, and give a parallel session one change, unless the human asks to combine them.
+   A mixed PR is harder to review and cannot be reverted in parts.
 
 More rules by area, read when working there: `docs/conventions/coding.md`, `docs/conventions/testing.md`, `docs/conventions/tla.md`, `docs/conventions/engineering.md`.
 
