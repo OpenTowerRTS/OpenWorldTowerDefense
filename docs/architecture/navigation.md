@@ -5,7 +5,7 @@ status: draft
 summary: Pathfinding as an external NavMeshPlus service queried asynchronously, and how ECS systems turn paths into movement.
 code:
     [
-        Assets/Scripts/Monobehaviour/NavigationSystemManager.cs,
+        Assets/Scripts/Monobehaviour/NavMeshService.cs,
         Assets/Scripts/Monobehaviour/DefaultPathFinder.cs,
         Assets/Scripts/Interface/Service/IPathFinder.cs,
         Assets/Scripts/System/MovementCommandProcessingSystem.cs,
@@ -40,7 +40,7 @@ related: [DES-unit-movement, ARCH-ecs-world, ARCH-commands-events]
 
 ## Today
 
-- `NavigationSystemManager` (a `MonoBehaviour`) finds or creates the `NavMeshSurface`, builds it on
+- `NavMeshService` (a `MonoBehaviour`) finds or creates the `NavMeshSurface`, builds it on
   start, and rebuilds the whole mesh in `Update` when marked dirty. `PhysicSyncSystem` marks it dirty
   when it adds a collider to a newly placed building.
 - `DefaultPathFinder` implements `IPathFinder` with a pool of 4 agents and a first-in, first-out queue.

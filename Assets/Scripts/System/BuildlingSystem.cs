@@ -5,13 +5,13 @@ using UnityEngine;
 public class BuildingSystem : IUpdatableSystem, IGameSystem
 {
     private World _world;
-    private readonly BuildingSystemManager _buildingSystemManager;
+    private readonly BuildingService _buildingService;
     private readonly PlayerInputHandler _playerInputHandler;
     private readonly DefinitionDatabase _definitionDatabase;
 
-    public BuildingSystem(BuildingSystemManager buildingSystemManager, PlayerInputHandler playerInputHandler, DefinitionDatabase definitionDatabase)
+    public BuildingSystem(BuildingService buildingService, PlayerInputHandler playerInputHandler, DefinitionDatabase definitionDatabase)
     {
-        _buildingSystemManager = buildingSystemManager;
+        _buildingService = buildingService;
         _playerInputHandler = playerInputHandler;
         _definitionDatabase = definitionDatabase;
     }
@@ -29,7 +29,7 @@ public class BuildingSystem : IUpdatableSystem, IGameSystem
             foreach (SelectBuildingToBuildCommand command in selectBuildingCommands)
             {
                 Debug.Log($"BuildingSystem received SelectBuildingToBuildCommand for BuildingID: {command.BuildingID}");
-                _buildingSystemManager.SetBuildingId(command.BuildingID);
+                _buildingService.SetBuildingId(command.BuildingID);
                 _playerInputHandler.CurrentInputMode = PlayerInputHandler.InputMode.BuildingPlacement;
             }
         }
@@ -38,7 +38,7 @@ public class BuildingSystem : IUpdatableSystem, IGameSystem
         {
             _playerInputHandler.CurrentInputMode = PlayerInputHandler.InputMode.BuildingPlacement;
             Debug.Log($"BuildingSystem received CancelBuildingToBuildCommand ");
-            _buildingSystemManager.UnsetBuildingId();
+            _buildingService.UnsetBuildingId();
             _playerInputHandler.CurrentInputMode = PlayerInputHandler.InputMode.None;
         }
 

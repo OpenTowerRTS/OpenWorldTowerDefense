@@ -6,7 +6,7 @@ summary: The player picks a building from the build menu and places it on free g
 code:
     [
         Assets/Scripts/System/BuildlingSystem.cs,
-        Assets/Scripts/Monobehaviour/BuildingSystemManager.cs,
+        Assets/Scripts/Monobehaviour/BuildingService.cs,
         Assets/Scripts/Input/PlayerInputHandler.cs,
         Assets/Scripts/UI/IconsScrollView.cs,
     ]

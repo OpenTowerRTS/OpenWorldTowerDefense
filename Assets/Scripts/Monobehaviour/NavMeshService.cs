@@ -1,6 +1,6 @@
 ﻿using NavMeshPlus.Components;
 using UnityEngine;
-public class NavigationSystemManager : MonoBehaviour
+public class NavMeshService : MonoBehaviour
 {
     [SerializeField]
     private GameObject navMeshObjectPrefab;
@@ -19,14 +19,14 @@ public class NavigationSystemManager : MonoBehaviour
         }
         _navMeshInstance.BuildNavMesh();
         _pathFinder = Instantiate(defaultPathFinderPrefab, transform).GetComponent<DefaultPathFinder>();
-        Debug.Log("NavigationSystemTest: Initialized");
+        Debug.Log("NavMeshService: Initialized");
     }
 
     public void Update()
     {
         if (_isNavMeshDirty)
         {
-            Debug.Log("NavigationSystemManager: Rebuilding NavMesh because it is marked as dirty.");
+            Debug.Log("NavMeshService: Rebuilding NavMesh because it is marked as dirty.");
             _navMeshInstance.BuildNavMesh();
             _isNavMeshDirty = false;
         }

@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-public class BuildingSystemManager : MonoBehaviour
+public class BuildingService : MonoBehaviour
 {
     private readonly GameObject gridShadowObject;
     private readonly GameObject gridRendererObject;
