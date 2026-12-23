@@ -10,6 +10,9 @@ code:
         Assets/Scripts/Navigation/PathQueryPool.cs,
         Assets/Scripts/Navigation/IPathSearchAgent.cs,
         Assets/Scripts/Interface/Service/IPathFinder.cs,
+        Assets/Scripts/Event/PathFoundEvent.cs,
+        Assets/Scripts/Interface/System/IPathRequests.cs,
+        Assets/Scripts/Interface/System/IWalker.cs,
         Assets/Scripts/System/MovementCommandProcessingSystem.cs,
         Assets/Scripts/System/PathFindingSystem.cs,
         Assets/Scripts/System/PathFollowingSystem.cs,
@@ -54,13 +57,20 @@ related: [DES-unit-movement, ARCH-ecs-world, ARCH-commands-events]
   works whether the query is queued, running or finished.
 - The caller creates the request ID; submitting does not return one.
 - ECS side:
-    1. `MovementCommandProcessingSystem` (`Update`): skips entities without a movement component,
-       ends the unit's current order (cancels its query, removes path and target, zeroes velocity),
-       adds a path request component, submits the query.
-    2. `PathFindingSystem` (`Update`): on a usable path adds the movement target and the path; on
-       anything else only drops the request. It also cancels the query of a unit being removed.
-    3. `MovementResolutionSystem`: on arrival removes the target and path and zeroes velocity. It runs
-       before path following, so a unit whose new path ends where it stands never moves.
+    Each movement component has one owning system (ADR-004). Movement is the only feature that
+    requests paths; other features will issue move commands.
+    1. `MovementCommandProcessingSystem` (Command phase): skips entities without a movement component,
+       then calls `IWalker.Stop` and `IPathRequests.RequestPath`. Both are direct calls because a new
+       order must stop the unit and replace its search in the same frame. It adds or removes no
+       component itself.
+    2. `MovementResolutionSystem` owns the movement target and the path. Each `Update` it first starts
+       a walk for every `PathFoundEvent` from the frame before, unless the unit was removed or has a
+       path request again (a newer order); then it stops units that arrived. It runs before path
+       finding, so a newer order's request is still there when the old path is checked, and before
+       path following, so a unit whose path ends where it stands never moves.
+    3. `PathFindingSystem` owns the path request. A request replaces any earlier one for the unit and
+       submits the query. Each `Update` it drops finished requests and emits a `PathFoundEvent` for a
+       usable path only. It also cancels the query of a unit being removed.
     4. `PathFollowingSystem`: points the velocity at the next waypoint.
     5. `PhysicSyncSystem`: copies velocity to `Rigidbody2D.linearVelocity`.
 
@@ -68,9 +78,6 @@ related: [DES-unit-movement, ARCH-ecs-world, ARCH-commands-events]
 
 Found by reading the code; not yet confirmed in play. Each has an issue.
 
-- **Movement components have several owners** (ADR-004 wants one): the path request is added by
-  `MovementCommandProcessingSystem` and removed by it and `PathFindingSystem`; the movement target and
-  path are removed by `MovementCommandProcessingSystem` and `MovementResolutionSystem`.
 - **Stale paths:** a path is not invalidated when a new building blocks it (TODO in the code). ([#53](https://github.com/OpenTowerRTS/OpenWorldTowerDefense/issues/53))
 - **Full NavMesh rebuilds** happen once per newly placed building, on the main thread. To try: update only
   the area around the building, or carve with an obstacle; smaller separate meshes if neither works.

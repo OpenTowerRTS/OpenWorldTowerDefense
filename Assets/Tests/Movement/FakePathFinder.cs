@@ -9,6 +9,7 @@ namespace Game.Tests.Movement
     internal sealed class FakePathFinder : IPathFinder
     {
         private readonly Dictionary<RequestId, (PathRequestStatus Status, Vector3[] Path)> _answers = new();
+        private bool _nextUnreachableOnSubmit;
 
         public List<PathQuery> Submitted { get; } = new();
         public HashSet<RequestId> Cancelled { get; } = new();
@@ -16,7 +17,18 @@ namespace Game.Tests.Movement
         public PathQuery Latest => Submitted[^1];
         public IEnumerable<PathQuery> Live => Submitted.Where(query => !Cancelled.Contains(query.requestId));
 
-        public void submitPathQuery(PathQuery request) => Submitted.Add(request);
+        public void submitPathQuery(PathQuery request)
+        {
+            Submitted.Add(request);
+            if (_nextUnreachableOnSubmit)
+            {
+                _nextUnreachableOnSubmit = false;
+                AnswerUnreachable(request);
+            }
+        }
+
+        // A path finder may answer before the next frame; this answers the next search as it is submitted.
+        public void AnswerNextUnreachableOnSubmit() => _nextUnreachableOnSubmit = true;
 
         public void cancelPathQuery(RequestId requestId)
         {

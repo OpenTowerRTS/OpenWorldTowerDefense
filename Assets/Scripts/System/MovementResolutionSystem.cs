@@ -1,8 +1,10 @@
 ﻿using System.Collections.Generic;
-using System.Linq;
+using Game.Navigation;
 using UnityEngine;
 
-public class MovementResolutionSystem : IGameSystem, IUpdatableSystem
+// The only system that adds or removes MovementTargetComponent and PathComponent, so a unit walks only
+// with both and stops whenever they go. It starts a walk itself when a path is found.
+public class MovementResolutionSystem : IGameSystem, IUpdatableSystem, IWalker
 {
     private World _world;
     public void Initialize(World world)
@@ -12,8 +14,25 @@ public class MovementResolutionSystem : IGameSystem, IUpdatableSystem
     }
 
     public void Shutdown() => Debug.Log("MovementResolutionSystem shutdown");
+
+    // Spec: SPEC-unit-movement INV-1
+    public void Stop(EntityID entity)
+    {
+        _world.RemoveComponentFromEntity<MovementTargetComponent>(entity);
+        _world.RemoveComponentFromEntity<PathComponent>(entity);
+
+        ref MovementComponent movement = ref _world.GetComponentFromEntity<MovementComponent>(entity);
+        movement.CurrSpeed = Vector3.zero;
+        movement.ShouldStopNextFrame = false;
+    }
+
     public void Update(float deltaTime)
     {
+        // Spec: SPEC-unit-movement R-11
+        // Walks start before the arrival check, so a unit whose path ends where it stands stops before
+        // path following can give it a velocity.
+        StartFoundWalks();
+
         // Spec: SPEC-unit-movement INV-4
         // Only units get a movement target, so every entity here has a MovementComponent.
         IEnumerable<EntityID> entities = _world.GetEntitiesWithComponent<MovementTargetComponent>();
@@ -33,14 +52,37 @@ public class MovementResolutionSystem : IGameSystem, IUpdatableSystem
                 if (dist < movementComponent.ArrivalRadius || movementComponent.ShouldStopNextFrame ||
                     (_world.TryGetComponentFromEntity(entityId, out PathComponent pathComponent) && pathComponent.CurrentPathIndex == pathComponent.PathPoints.Length))
                 {
-                    //Debug.Log($"Reset Movement for Entity: {entityId}");
-                    _world.RemoveComponentFromEntity<MovementTargetComponent>(entityId);
-                    _world.RemoveComponentFromEntity<PathComponent>(entityId);
-                    movementComponent.CurrSpeed = Vector3.zero;
-                    movementComponent.ShouldStopNextFrame = false;
+                    Stop(entityId);
                 }
                 movementComponent.ShouldStopNextFrame = movementComponent.CurrSpeed.magnitude * deltaTime > dist;
             }
         }
     }
+
+    // Spec: SPEC-unit-movement R-6
+    private void StartFoundWalks()
+    {
+        if (!_world.Events.GetEvents(out List<PathFoundEvent> foundPaths))
+        {
+            return;
+        }
+
+        foreach (PathFoundEvent found in foundPaths)
+        {
+            if (IsStillWaitingForThisPath(found.Entity))
+            {
+                _world.AddComponentToEntity(found.Entity, new MovementTargetComponent(found.Destination));
+                _world.AddComponentToEntity(found.Entity, new PathComponent(found.Path, 0));
+            }
+        }
+    }
+
+    // Spec: SPEC-unit-movement R-4 R-13
+    // A path is found one frame before it is read here. A unit removed in between has no MovementComponent.
+    // A unit given a new order in between has a path request again, because this system runs before path
+    // finding reads results in the same frame (GameBootstrap). Either way the path belongs to an order
+    // that has ended.
+    private bool IsStillWaitingForThisPath(EntityID entity)
+        => _world.TryGetComponentFromEntity(entity, out MovementComponent _) &&
+           !_world.TryGetComponentFromEntity(entity, out PathFindingRequest _);
 }

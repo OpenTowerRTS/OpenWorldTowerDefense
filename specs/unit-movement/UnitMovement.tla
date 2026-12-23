@@ -4,7 +4,10 @@
 (* made it and the entity it went to. Clicks, the command system, the path *)
 (* finder, the path-finding system, arrival and removal interleave freely. *)
 (* Frames are abstracted away: SPEC-world-loop already guarantees each     *)
-(* command is processed once, at most one frame late.                      *)
+(* command is processed once, at most one frame late. One ordering fact is *)
+(* kept: a found path is reported as an event that walking handles before  *)
+(* path finding reads the unit's next result, because movement resolution  *)
+(* runs before path finding in each frame.                                 *)
 (***************************************************************************)
 EXTENDS Naturals, Sequences, FiniteSets
 
@@ -34,9 +37,10 @@ VARIABLES cmds,      \* move commands not yet processed, oldest first
           target,    \* unit has a movement target component
           path,      \* unit has a path component
           request,   \* unit has a path request component
-          moving     \* unit's velocity is not zero
+          moving,    \* unit's velocity is not zero
+          found      \* order whose PathFoundEvent for the unit is not handled yet, or NoOrder
 
-vars == <<cmds, clicks, cdest, alive, cur, ostate, query, target, path, request, moving>>
+vars == <<cmds, clicks, cdest, alive, cur, ostate, query, target, path, request, moving, found>>
 
 TypeOK ==
     /\ clicks \in 0..MaxClicks
@@ -46,6 +50,7 @@ TypeOK ==
     /\ ostate \in [Orders -> OrderStates]
     /\ query \in [Orders -> QueryStates]
     /\ \A f \in {target, path, request, moving} : f \in [Units -> BOOLEAN]
+    /\ found \in [Units -> Orders \cup {NoOrder}]
 
 Init ==
     /\ cmds = <<>>
@@ -59,6 +64,7 @@ Init ==
     /\ path = [u \in Units |-> FALSE]
     /\ request = [u \in Units |-> FALSE]
     /\ moving = [u \in Units |-> FALSE]
+    /\ found = [u \in Units |-> NoOrder]
 
 \* A query still in the path finder or waiting to be read.
 Live(q) == q \in {"pending", "found", "failed"}
@@ -69,7 +75,7 @@ Click(sel, d) ==
     /\ clicks' = clicks + 1
     /\ cdest' = [cdest EXCEPT ![clicks + 1] = d]
     /\ cmds' = Append(cmds, [c |-> clicks + 1, targets |-> sel])
-    /\ UNCHANGED <<alive, cur, ostate, query, target, path, request, moving>>
+    /\ UNCHANGED <<alive, cur, ostate, query, target, path, request, moving, found>>
 
 \* Models: MovementCommandProcessingSystem.Update for one command (R-2, R-3, R-4).
 ProcessCommand ==
@@ -92,7 +98,7 @@ ProcessCommand ==
           /\ path' = [u \in Units |-> IF u \in T THEN FALSE ELSE path[u]]
           /\ request' = [u \in Units |-> IF u \in T THEN TRUE ELSE request[u]]
           /\ moving' = [u \in Units |-> IF u \in T THEN FALSE ELSE moving[u]]
-    /\ UNCHANGED <<clicks, cdest, alive>>
+    /\ UNCHANGED <<clicks, cdest, alive, found>>
 
 \* Models: DefaultPathFinder finishing a query. A reachable destination may
 \* still fail (invalid result), which counts as unreachable (R-8).
@@ -100,28 +106,44 @@ PathFinderAnswer(o) ==
     /\ query[o] = "pending"
     /\ query' = [query EXCEPT ![o] =
                     IF cdest[o[1]] = "reach" THEN "found" ELSE "failed"]
-    /\ UNCHANGED <<cmds, clicks, cdest, alive, cur, ostate, target, path, request, moving>>
+    /\ UNCHANGED <<cmds, clicks, cdest, alive, cur, ostate, target, path, request, moving, found>>
 
 PathFinderFail(o) ==
     /\ query[o] = "pending"
     /\ cdest[o[1]] = "reach"
     /\ query' = [query EXCEPT ![o] = "failed"]
-    /\ UNCHANGED <<cmds, clicks, cdest, alive, cur, ostate, target, path, request, moving>>
+    /\ UNCHANGED <<cmds, clicks, cdest, alive, cur, ostate, target, path, request, moving, found>>
 
-\* Models: PathFindingSystem.Update reading the unit's own query (R-5, R-6, R-7).
+\* Models: PathFindingSystem.Update reading the unit's own query (R-5, R-7).
+\* A found path is reported as a PathFoundEvent; the order keeps waiting until
+\* walking handles it. Movement resolution runs first in the frame, so no
+\* earlier event for the unit is still unhandled here.
 ReadPath(u) ==
     /\ u \in alive
     /\ request[u]
+    /\ found[u] = NoOrder
     /\ query[cur[u]] \in {"found", "failed"}
     /\ LET o == cur[u]
            ok == query[o] = "found"
        IN /\ query' = [query EXCEPT ![o] = "read"]
-          /\ ostate' = [ostate EXCEPT ![o] = IF ok THEN "walking" ELSE "ignored"]
+          /\ ostate' = IF ok THEN ostate ELSE [ostate EXCEPT ![o] = "ignored"]
           /\ request' = [request EXCEPT ![u] = FALSE]
-          /\ target' = [target EXCEPT ![u] = ok]
-          /\ path' = [path EXCEPT ![u] = ok]
-          /\ moving' = [moving EXCEPT ![u] = ok]
-    /\ UNCHANGED <<cmds, clicks, cdest, alive, cur>>
+          /\ found' = IF ok THEN [found EXCEPT ![u] = o] ELSE found
+    /\ UNCHANGED <<cmds, clicks, cdest, alive, cur, target, path, moving>>
+
+\* Models: MovementResolutionSystem.Update handling a PathFoundEvent (R-4, R-6, R-13).
+\* The event carries no order: walking drops it when the unit was removed or
+\* has a path request again (a newer order).
+StartWalk(u) ==
+    /\ found[u] # NoOrder
+    /\ found' = [found EXCEPT ![u] = NoOrder]
+    /\ IF u \in alive /\ ~request[u]
+          THEN /\ ostate' = [ostate EXCEPT ![found[u]] = "walking"]
+               /\ target' = [target EXCEPT ![u] = TRUE]
+               /\ path' = [path EXCEPT ![u] = TRUE]
+               /\ moving' = [moving EXCEPT ![u] = TRUE]
+          ELSE UNCHANGED <<ostate, target, path, moving>>
+    /\ UNCHANGED <<cmds, clicks, cdest, alive, cur, query, request>>
 
 \* Models: MovementResolutionSystem.Update stopping an arrived unit (R-11).
 Arrive(u) ==
@@ -131,7 +153,7 @@ Arrive(u) ==
     /\ target' = [target EXCEPT ![u] = FALSE]
     /\ path' = [path EXCEPT ![u] = FALSE]
     /\ moving' = [moving EXCEPT ![u] = FALSE]
-    /\ UNCHANGED <<cmds, clicks, cdest, alive, cur, query, request>>
+    /\ UNCHANGED <<cmds, clicks, cdest, alive, cur, query, request, found>>
 
 \* Models: World removing an entity (R-13).
 Remove(u) ==
@@ -145,7 +167,7 @@ Remove(u) ==
     /\ path' = [path EXCEPT ![u] = FALSE]
     /\ request' = [request EXCEPT ![u] = FALSE]
     /\ moving' = [moving EXCEPT ![u] = FALSE]
-    /\ UNCHANGED <<cmds, clicks, cdest, cur>>
+    /\ UNCHANGED <<cmds, clicks, cdest, cur, found>>
 
 \* Nothing left to do: idle instead of reporting a deadlock.
 Finished ==
@@ -157,7 +179,7 @@ Next ==
     \/ \E sel \in (SUBSET Entities) \ {{}}, d \in Dests : Click(sel, d)
     \/ ProcessCommand
     \/ \E o \in Orders : PathFinderAnswer(o) \/ PathFinderFail(o)
-    \/ \E u \in Units : ReadPath(u) \/ Arrive(u) \/ Remove(u)
+    \/ \E u \in Units : ReadPath(u) \/ StartWalk(u) \/ Arrive(u) \/ Remove(u)
     \/ Finished
 
 \* The path finder always answers and the systems keep running; the player
@@ -165,7 +187,7 @@ Next ==
 Spec == Init /\ [][Next]_vars
         /\ WF_vars(ProcessCommand)
         /\ \A o \in Orders : WF_vars(PathFinderAnswer(o))
-        /\ \A u \in Units : WF_vars(ReadPath(u))
+        /\ \A u \in Units : WF_vars(ReadPath(u)) /\ WF_vars(StartWalk(u))
 
 Walking(u) == target[u] /\ path[u]
 
@@ -179,7 +201,8 @@ INV_2_OneOrder ==
     \A u \in Units :
         /\ <<target[u], path[u], request[u]>> \in Allowed
         /\ Cardinality({o \in Orders : o[2] = u /\ ostate[o] \in Active}) <= 1
-        /\ request[u] <=> (cur[u] # NoOrder /\ ostate[cur[u]] = "waiting")
+        /\ (request[u] \/ (u \in alive /\ found[u] # NoOrder /\ found[u] = cur[u]))
+               <=> (cur[u] # NoOrder /\ ostate[cur[u]] = "waiting")
         /\ Walking(u) <=> (cur[u] # NoOrder /\ ostate[cur[u]] = "walking")
 
 \* Spec INV-4: an entity that cannot move never has an order.

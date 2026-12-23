@@ -3,7 +3,7 @@ id: ADR-003
 type: decision
 status: accepted
 summary: Only physics runs on FixedUpdate; commands, events, pathfinding and movement logic run on Update.
-related: [ARCH-ecs-world, ARCH-commands-events]
+related: [ARCH-ecs-world, ARCH-commands-events, ADR-004]
 ---
 
 # ADR-003: Only physics runs on FixedUpdate
@@ -35,8 +35,8 @@ order) and Simulation (physics, on `FixedUpdate`). Presentation runs last becaus
 DataProcessing phase, which only holds the grid map system, is folded into Command processing.
 
 A command or event that arrives in one frame is processed in the next, exactly once. Work that must
-happen in the same frame uses a component change (seen by later phases at once) or a direct callback,
-not the buffers.
+happen in the same frame uses a component change (seen by later phases at once) or a direct call to
+the owning system (ADR-004), not the buffers.
 
 ## Consequences
 

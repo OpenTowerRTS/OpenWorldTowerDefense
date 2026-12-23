@@ -1,23 +1,49 @@
 ﻿using System.Collections.Generic;
+using Game.Navigation;
 using UnityEngine;
 
-public class PathFindingSystem : IGameSystem, IUpdatableSystem
+// The only system that adds or removes PathFindingRequest, so a search is cancelled whenever its request
+// goes away and a result is never reported for a request that no longer exists.
+public class PathFindingSystem : IGameSystem, IUpdatableSystem, IPathRequests
 {
     private World _world;
 
     private readonly IPathFinder _pathFinder;
+
     public PathFindingSystem(IPathFinder pathFinder) => _pathFinder = pathFinder;
+
     public void Initialize(World world)
     {
         _world = world;
-        _world.EntityUnregistering += CancelSearch;
+        _world.EntityUnregistering += CancelPath;
         Debug.Log("PathFindingSystem initialized");
     }
 
     public void Shutdown()
     {
-        _world.EntityUnregistering -= CancelSearch;
+        _world.EntityUnregistering -= CancelPath;
         Debug.Log("PathFindingSystem shutdown");
+    }
+
+    public void RequestPath(EntityID entity, Vector2 start, Vector2 destination)
+    {
+        // Spec: SPEC-unit-movement R-4
+        CancelPath(entity);
+        PathFindingRequest request = new(start, destination, RequestIdGenerator.GenerateID());
+        _world.AddComponentToEntity(entity, request);
+        _pathFinder.submitPathQuery(new PathQuery(request.StartPosition, request.EndPosition, request.requestId));
+    }
+
+    // Spec: SPEC-unit-movement R-4 R-13
+    // Also runs when the entity is being removed, before the World drops its components.
+    private void CancelPath(EntityID entity)
+    {
+        if (_world.TryGetComponentFromEntity(entity, out PathFindingRequest request))
+        {
+            _pathFinder.cancelPathQuery(request.requestId);
+        }
+
+        _world.RemoveComponentFromEntity<PathFindingRequest>(entity);
     }
 
     public void Update(float deltaTime)
@@ -38,19 +64,8 @@ public class PathFindingSystem : IGameSystem, IUpdatableSystem
             // An unreachable or unusable result leaves the unit stopped, with no order.
             if (status == PathRequestStatus.Completed && path is { Length: > 0 })
             {
-                // Spec: SPEC-unit-movement R-6
-                _world.AddComponentToEntity(entityId, new MovementTargetComponent(request.EndPosition));
-                _world.AddComponentToEntity(entityId, new PathComponent(path, 0));
+                _world.Events.AddEvent(new PathFoundEvent(entityId, request.EndPosition, path));
             }
-        }
-    }
-
-    // Spec: SPEC-unit-movement R-13
-    private void CancelSearch(EntityID entityId)
-    {
-        if (_world.TryGetComponentFromEntity(entityId, out PathFindingRequest request))
-        {
-            _pathFinder.cancelPathQuery(request.requestId);
         }
     }
 }

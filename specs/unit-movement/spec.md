@@ -8,6 +8,9 @@ code:
     [
         Assets/Scripts/Input/PlayerInputHandler.cs,
         Assets/Scripts/Command/MoveCommand.cs,
+        Assets/Scripts/Event/PathFoundEvent.cs,
+        Assets/Scripts/Interface/System/IPathRequests.cs,
+        Assets/Scripts/Interface/System/IWalker.cs,
         Assets/Scripts/System/MovementCommandProcessingSystem.cs,
         Assets/Scripts/System/PathFindingSystem.cs,
         Assets/Scripts/System/PathFollowingSystem.cs,
@@ -95,7 +98,7 @@ combinations; any other one is a bug.
 | State | Movement target | Path | Path request |
 |---|---|---|---|
 | Idle | no | no | no |
-| Waiting | no | no | yes |
+| Waiting | no | no | yes, or no for at most one frame after the path is found |
 | Walking | yes | yes | no |
 
 An entity that cannot move has none of the three (INV-4).
@@ -143,7 +146,8 @@ Forbidden examples: a path with no movement target (the unit drifts), a movement
 | `MovementCommandProcessingSystem.Update` | action `ProcessCommand` |
 | `DefaultPathFinder` finishing a query | actions `PathFinderAnswer`, `PathFinderFail` |
 | `PathFindingSystem.Update` | action `ReadPath` |
-| `MovementResolutionSystem.Update` | action `Arrive` |
+| `MovementResolutionSystem.Update` handling a found path | action `StartWalk` |
+| `MovementResolutionSystem.Update` checking arrival | action `Arrive` |
 | Removing an entity | action `Remove` |
 | `INV-1` | invariant `INV_1_StoppedUnlessWalking` |
 | `INV-2`, allowed combinations | invariant `INV_2_OneOrder` |
@@ -160,6 +164,7 @@ speed and path shape are left out, so walking and arriving (R-9 to R-12) are che
 | Date | Constants | Distinct states | Result |
 |---|---|---|---|
 | 2026-12-18 | 2 units, 1 building, 3 clicks | 402,905 | Pass. With the old-path bug injected (a new order keeps the previous path), INV-2 fails. |
+| 2026-12-22 | 2 units, 1 building, 3 clicks | 592,014 | Pass, with walking starting up to one frame after the path is found. With a new order's result read before the earlier found path is dropped, INV-2 fails. |
 
 ## Open questions
 

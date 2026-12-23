@@ -24,9 +24,10 @@ related: [ARCH-ecs-world, ARCH-commands-events, ARCH-navigation, ARCH-ai-intent-
 Move order, as an example:
 
 1. `PlayerInputHandler` sees a left-click on ground and adds a `MoveCommand` to the World's command buffer.
-2. `MovementCommandProcessingSystem` (Command phase, `Update`) sets the unit's movement target and asks
-   the navigation service for a path.
-3. `PathFindingSystem` (`Update`) picks up the finished path and stores it on the unit.
+2. `MovementCommandProcessingSystem` (Command phase, `Update`) stops the unit and asks `PathFindingSystem`
+   for a path, which queries the navigation service.
+3. `PathFindingSystem` (`Update`) picks up the finished path and reports it as a `PathFoundEvent`;
+   on the next frame `MovementResolutionSystem` gives the unit its movement target and path.
 4. `PathFollowingSystem` and `MovementResolutionSystem` (`Update`) set the unit's velocity and stop it on arrival.
 5. `PhysicSyncSystem` (`FixedUpdate`) copies the velocity to the unit's `Rigidbody2D`, and Unity physics moves it.
 

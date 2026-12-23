@@ -10,7 +10,7 @@ code:
         Assets/Scripts/WorldState/EventBus.cs,
         Assets/Scripts/WorldState/World.cs,
     ]
-related: [ARCH-ecs-world, ARCH-ai-intent-workflow, ARCH-navigation, ADR-009]
+related: [ARCH-ecs-world, ARCH-ai-intent-workflow, ARCH-navigation, ADR-004, ADR-009]
 ---
 
 # Commands, events and outcomes
@@ -29,6 +29,9 @@ related: [ARCH-ecs-world, ARCH-ai-intent-workflow, ARCH-navigation, ADR-009]
 - An **activity ID** links an outcome to the behaviour waiting for it. The system that decides the
   outcome calls the registered callback at that moment; registrations are removed after delivery and
   when their entity is removed.
+- **Events or callbacks** (ADR-004): events for hand-offs between systems, processed once with no
+  hidden state; callbacks only for an instant reply to a waiting caller outside the ECS, such as an
+  outcome. A direct call to another system is kept for changes that must happen in the same frame.
 - The publish/subscribe `EventBus` is kept for now as possible future infrastructure.
 
 ## Today
@@ -50,9 +53,10 @@ related: [ARCH-ecs-world, ARCH-ai-intent-workflow, ARCH-navigation, ADR-009]
 | `SelectBuildingToBuildCommand`                         | `IconsScrollView`    | `BuildingSystem`                  |
 | `CancelBuildingToBuildCommand`, `PlaceBuildingCommand` | `PlayerInputHandler` | `BuildingSystem`                  |
 
-| Event                    | Sent by        | Handled by        |
-| ------------------------ | -------------- | ----------------- |
-| `HighlightEntitiesEvent` | `SelectSystem` | `HighlightSystem` |
+| Event                    | Sent by             | Handled by                 |
+| ------------------------ | ------------------- | -------------------------- |
+| `HighlightEntitiesEvent` | `SelectSystem`      | `HighlightSystem`          |
+| `PathFoundEvent`         | `PathFindingSystem` | `MovementResolutionSystem` |
 
 ## Gaps
 

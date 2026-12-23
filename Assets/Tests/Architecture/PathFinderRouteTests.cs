@@ -40,7 +40,11 @@ namespace Game.Tests.Architecture
         public void ADR005_MoveOrders_SubmitAndCancelThroughInjectedPathFinder()
         {
             FakePathFinder pathFinder = new();
-            MovementCommandProcessingSystem system = new(pathFinder);
+            PathFindingSystem pathFinding = new(pathFinder);
+            MovementResolutionSystem walker = new();
+            MovementCommandProcessingSystem system = new(pathFinding, walker);
+            pathFinding.Initialize(_world);
+            walker.Initialize(_world);
             system.Initialize(_world);
             _world.Phases[World.EWorldPhase.Command].AddSystem(system);
             EntityID unit = _world.RegisterEntity(_unit);
