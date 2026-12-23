@@ -1,11 +1,19 @@
 ﻿using System.Collections.Generic;
+using Game.Navigation;
 using UnityEngine;
 
 public class MovementCommandProcessingSystem : IGameSystem, IUpdatableSystem
 {
     private World _world;
-    private readonly IPathFinder _pathFinder;
-    public MovementCommandProcessingSystem(IPathFinder pathFinder) => _pathFinder = pathFinder;
+    private readonly IPathRequests _pathRequests;
+    private readonly IWalker _walker;
+
+    public MovementCommandProcessingSystem(IPathRequests pathRequests, IWalker walker)
+    {
+        _pathRequests = pathRequests;
+        _walker = walker;
+    }
+
     public void Initialize(World world)
     {
         _world = world;
@@ -35,43 +43,13 @@ public class MovementCommandProcessingSystem : IGameSystem, IUpdatableSystem
                     continue;
                 }
 
-                EndCurrentOrder(entityId);
-                RequestPath(entityId, entityObject.transform.position, command.TargetPosition);
+                // Spec: SPEC-unit-movement R-4 R-5
+                // The unit stops and forgets the old order whether it was waiting or walking: the new
+                // request replaces the old search, so neither its path nor a late result can be used.
+                // When the path is found, walking starts the walk itself.
+                _walker.Stop(entityId);
+                _pathRequests.RequestPath(entityId, entityObject.transform.position, command.TargetPosition);
             }
         }
-    }
-
-    // Spec: SPEC-unit-movement R-4
-    // The unit stops and forgets the old order whether it was waiting or walking, so neither its path
-    // nor a late search result can be used.
-    private void EndCurrentOrder(EntityID entityId)
-    {
-        if (_world.TryGetComponentFromEntity(entityId, out PathFindingRequest request))
-        {
-            _pathFinder.cancelPathQuery(request.requestId);
-            _world.RemoveComponentFromEntity<PathFindingRequest>(entityId);
-        }
-
-        if (_world.TryGetComponentFromEntity(entityId, out PathComponent _))
-        {
-            _world.RemoveComponentFromEntity<PathComponent>(entityId);
-        }
-
-        if (_world.TryGetComponentFromEntity(entityId, out MovementTargetComponent _))
-        {
-            _world.RemoveComponentFromEntity<MovementTargetComponent>(entityId);
-        }
-
-        ref MovementComponent movement = ref _world.GetComponentFromEntity<MovementComponent>(entityId);
-        movement.CurrSpeed = Vector3.zero;
-        movement.ShouldStopNextFrame = false;
-    }
-
-    // Spec: SPEC-unit-movement R-5
-    private void RequestPath(EntityID entityId, Vector2 start, Vector2 destination)
-    {
-        PathFindingRequest request = new(start, destination, RequestIdGenerator.GenerateID());
-        _world.AddComponentToEntity(entityId, request);
-        _pathFinder.submitPathQuery(new PathQuery(request.StartPosition, request.EndPosition, request.requestId));
     }
 }

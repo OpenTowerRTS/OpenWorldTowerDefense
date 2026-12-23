@@ -32,9 +32,9 @@ namespace Game.Tests.Movement
             _pathFinder = new FakePathFinder();
             _physicsClock = 0f;
 
-            MovementCommandProcessingSystem commands = new(_pathFinder);
             MovementResolutionSystem resolution = new();
             PathFindingSystem pathFinding = new(_pathFinder);
+            MovementCommandProcessingSystem commands = new(pathFinding, resolution);
             PathFollowingSystem pathFollowing = new();
             commands.Initialize(_world);
             resolution.Initialize(_world);
@@ -42,8 +42,8 @@ namespace Game.Tests.Movement
             pathFollowing.Initialize(_world);
             _world.Phases[World.EWorldPhase.Command].AddSystem(commands);
             // Same order as GameBootstrap.
-            _world.Phases[World.EWorldPhase.EventProcessing].AddSystem(pathFinding);
             _world.Phases[World.EWorldPhase.EventProcessing].AddSystem(resolution);
+            _world.Phases[World.EWorldPhase.EventProcessing].AddSystem(pathFinding);
             _world.Phases[World.EWorldPhase.EventProcessing].AddSystem(pathFollowing);
 
             _unit = AddUnit(Vector3.zero);
@@ -165,6 +165,33 @@ namespace Game.Tests.Movement
             float furthestTowardX = RunTracking(3f, () => Position(_unit).x);
             AssertAtRest(_unit, Y);
             Assert.That(furthestTowardX, Is.LessThan(0.05f), "used the replaced order's path");
+        }
+
+        // A found path starts walking only on the next frame; an order in between must still replace it,
+        // even when the new search fails at once and leaves no request behind.
+        [TestCase(false, TestName = "R4_NewOrderAfterThePathWasFoundButBeforeTheWalkStarted_OldPathIsNeverUsed")]
+        [TestCase(true, TestName = "R4_R7_UnreachableOrderAfterThePathWasFoundButBeforeTheWalkStarted_UnitStaysStopped")]
+        public void R4_NewOrderAfterThePathWasFound(bool newOrderUnreachableAtOnce)
+        {
+            Order(X, _unit);
+            Frame();
+            AnswerLatest();
+            Frame();
+
+            Order(Y, _unit);
+            if (newOrderUnreachableAtOnce)
+            {
+                _pathFinder.AnswerNextUnreachableOnSubmit();
+            }
+            Frame();
+            if (!newOrderUnreachableAtOnce)
+            {
+                AnswerLatest();
+            }
+            float furthestTowardX = RunTracking(3f, () => Position(_unit).x);
+
+            Assert.That(furthestTowardX, Is.LessThan(0.05f), "used the replaced order's path");
+            AssertAtRest(_unit, newOrderUnreachableAtOnce ? Vector3.zero : Y);
         }
 
         // The old path can end while the new search is still pending; the new order must survive that.
@@ -303,6 +330,19 @@ namespace Game.Tests.Movement
 
             Assert.That(_pathFinder.Cancelled, Does.Contain(query.requestId));
             _pathFinder.AnswerEvenIfCancelled(query);
+            Assert.DoesNotThrow(() => Run(0.2f));
+        }
+
+        [Test]
+        public void R13_UnitRemovedAfterItsPathWasFound_NoError()
+        {
+            Order(X, _unit);
+            Frame();
+            AnswerLatest();
+            Frame();
+
+            Remove(_unit);
+
             Assert.DoesNotThrow(() => Run(0.2f));
         }
 

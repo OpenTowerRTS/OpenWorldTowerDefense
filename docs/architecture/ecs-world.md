@@ -57,6 +57,11 @@ by one owning system. An entity skipped because another was removed during itera
 | Presentation    | `Update`      | GridSnap, Highlight, HealthUI, Camera                |
 | Simulation      | `FixedUpdate` | PhysicSync                                           |
 
+MovementCommandProcessing calls PathFinding and MovementResolution directly, through `IPathRequests`
+and `IWalker`, so a new order takes effect in the same frame (ADR-004). PathFinding reports a found
+path as an event that MovementResolution reads the next frame; MovementResolution must run before
+PathFinding so a path found for a replaced order is dropped.
+
 `World.Update` swaps the command and event buffers, then runs Command, EventProcessing and
 Presentation. `World.FixedUpdate` runs only Simulation and never touches the buffers.
 

@@ -68,9 +68,9 @@ public class GameBootstrap : MonoBehaviour
         // Temporary: Add SelectSystem to the world for testing. In the future, systems should be added and initialized by a Central Manager.
         SelectSystem selectSystem = new(PlayerSelection);
         HighlightSystem highlightSystem = new();
-        MovementCommandProcessingSystem movementCommandProcessingSystem = new(NavMeshService.getPathFinder());
         MovementResolutionSystem movementResolutionSystem = new();
         PathFindingSystem pathFindingSystem = new(NavMeshService.getPathFinder());
+        MovementCommandProcessingSystem movementCommandProcessingSystem = new(pathFindingSystem, movementResolutionSystem);
         PathFollowingSystem pathFollowingSystem = new();
         PhysicSyncSystem physicSyncSystem = new(NavMeshService.MarkNavMeshDirty);
         GridSnapSystem gridSnapSystem = new();
@@ -95,11 +95,12 @@ public class GameBootstrap : MonoBehaviour
         World.Phases[World.EWorldPhase.Command].AddSystem(movementCommandProcessingSystem);
         // Spec: SPEC-world-loop R-4
         World.Phases[World.EWorldPhase.Command].AddSystem(gridMapSystem);
-        // Spec: SPEC-unit-movement R-11
-        // A path read this frame is checked for arrival before path following can set a velocity, so a
-        // unit already at its destination never moves.
-        World.Phases[World.EWorldPhase.EventProcessing].AddSystem(pathFindingSystem);
+        // Spec: SPEC-unit-movement R-4 R-11
+        // Movement resolution starts found walks before path finding reads new results, so a path found
+        // for an order replaced since then is dropped; and it checks arrival before path following can
+        // set a velocity, so a unit already at its destination never moves.
         World.Phases[World.EWorldPhase.EventProcessing].AddSystem(movementResolutionSystem);
+        World.Phases[World.EWorldPhase.EventProcessing].AddSystem(pathFindingSystem);
         World.Phases[World.EWorldPhase.EventProcessing].AddSystem(pathFollowingSystem);
         World.Phases[World.EWorldPhase.Simulation].AddSystem(physicSyncSystem);
 
