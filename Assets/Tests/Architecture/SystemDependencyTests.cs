@@ -34,5 +34,19 @@ namespace Game.Tests.Architecture
             Assert.That(offenders, Is.Empty,
                 "systems must receive services when created (ADR-005), not read GameBootstrap: " + string.Join(", ", offenders));
         }
+
+        // The composition root alone decides which phase a system runs in; a system that also added
+        // itself would run twice a frame.
+        [Test]
+        public void ADR005_NoSystemRegistersItself()
+        {
+            List<string> offenders = SystemSourceFiles()
+                .Where(path => LineComment.Replace(File.ReadAllText(path), "").Contains("AddSystem("))
+                .Select(Path.GetFileName)
+                .ToList();
+
+            Assert.That(offenders, Is.Empty,
+                "only the composition root adds systems to a phase: " + string.Join(", ", offenders));
+        }
     }
 }

@@ -19,11 +19,8 @@ public class BuildingSystem : IUpdatableSystem, IGameSystem
     public void Initialize(World world)
     {
         _world = world;
-        _world.AddSystem(this);
         Debug.Log("BuildingSystem initialized");
     }
-
-    public void Shutdown() => _world.highlightEntities.Clear();
 
     public void Update(float deltaTime)
     {

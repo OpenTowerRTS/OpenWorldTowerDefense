@@ -8,7 +8,6 @@ public class GridSnapSystem : IUpdatableSystem, IGameSystem
     public void Initialize(World world)
     {
         _world = world;
-        _world.AddSystem(this);
         Debug.Log("GridSnapSystem initialized");
     }
 

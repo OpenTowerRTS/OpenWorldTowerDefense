@@ -10,7 +10,6 @@ public class PathFindingSystem : IGameSystem, IUpdatableSystem
     public void Initialize(World world)
     {
         _world = world;
-        _world.AddSystem(this);
         _world.EntityUnregistering += CancelSearch;
         Debug.Log("PathFindingSystem initialized");
     }

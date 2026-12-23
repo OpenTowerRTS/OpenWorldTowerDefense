@@ -12,7 +12,6 @@ public class CameraSystem : IGameSystem, IUpdatableSystem
     public void Initialize(World world)
     {
         _world = world;
-        _world.AddSystem(this);
         Debug.Log("CameraSystem initialized");
     }
 

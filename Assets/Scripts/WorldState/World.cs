@@ -139,13 +139,8 @@ public sealed class World
     public CommandBuffer Commands { get; private set; }
     public EventBuffer Events { get; private set; }
 
-    // Entity State
-    public List<EntityID> selectedEntities;
-    public List<EntityID> highlightEntities;
-
     // System State
     public Dictionary<EWorldPhase, WorldPhase> Phases { get; private set; }
-    private Dictionary<Type, IGameSystem> _systems;
 
     // Grid state
     public GridMap GridMap { get; private set; }
@@ -170,10 +165,6 @@ public sealed class World
         // Initialize GridMap
         GridMap.initialize();
 
-        // Initialize Entity State
-        selectedEntities = new List<EntityID>();
-        highlightEntities = new List<EntityID>();
-
         // Initialize Entity Data
         _entityComponentPool = new Dictionary<Type, IComponentPool>();
         _entityObjects = new Dictionary<EntityID, GameObject>();
@@ -191,7 +182,6 @@ public sealed class World
         }
 
         // Initialize Systems
-        _systems = new Dictionary<Type, IGameSystem>();
         Phases = new Dictionary<EWorldPhase, WorldPhase>
         {
             [EWorldPhase.Command] = new WorldPhase(),
@@ -270,9 +260,8 @@ public sealed class World
         return false;
     }
 
-    // IGameSystem must be a class since they need to implement behaviour, this allow null by default.
-    public void AddSystem<T>(T system) where T : class, IGameSystem => _systems[typeof(T)] = system;
-    public T GetSystem<T>() where T : class, IGameSystem => _systems.TryGetValue(typeof(T), out IGameSystem system) ? system as T : null;
+    // The phase is the only place a system is registered, so what runs and when cannot disagree.
+    public void AddSystem(EWorldPhase phase, IGameSystem system) => Phases[phase].AddSystem(system);
 
     // why not just use object as the component (AKA object component instead of T component) and get type later? You will need to cast later since now component is stored as object type.
     // Having T here make it easy to define the casting type at adding time

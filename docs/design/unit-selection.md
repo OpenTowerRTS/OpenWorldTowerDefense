@@ -5,6 +5,7 @@ status: reviewed
 summary: How the player selects and deselects a unit or building, and what selection is for.
 code:
     [
+        Assets/Scripts/Input/PlayerSelection.cs,
         Assets/Scripts/System/SelectSystem.cs,
         Assets/Scripts/System/HighlightSystem.cs,
         Assets/Scripts/Input/PlayerInputHandler.cs,
