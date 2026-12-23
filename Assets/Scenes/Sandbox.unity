@@ -1105,8 +1105,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 12c93f191d3f61a43ad51a5f73b58b4a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game.Runtime::WorldBridge
-  buildingSystemManager: {fileID: 923325752}
-  navigationSystemManager: {fileID: 923325753}
+  buildingService: {fileID: 923325752}
+  navMeshService: {fileID: 923325753}
   definitionDatabase: {fileID: 11400000, guid: a4f7797bb40e4e44eb44586d5d07d9af, type: 2}
   playerInputHandler: {fileID: 923325749}
 --- !u!4 &923325751

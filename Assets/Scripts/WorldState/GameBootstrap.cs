@@ -1,20 +1,18 @@
 ﻿using System.Collections.Generic;
 using Game.PlayerControl;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 public class GameBootstrap : MonoBehaviour
 {
     public static World World { get; private set; }
 
     // Temporary leave this BuildingService variable in GameBootstrap for testing. In the future, we want a GameManager that handle GameBootStrap and other game management tasks.
-    // FormerlySerializedAs maps the old field names still stored in Sandbox.unity; drop it once every scene is re-saved.
-    [SerializeField, FormerlySerializedAs("buildingSystemManager")]
+    [SerializeField]
     private BuildingService buildingService;
     public static BuildingService BuildingService { get; private set; }
 
     // Similarly, Temporary leave this NavMeshService variable in GameBootstrap for testing.
-    [SerializeField, FormerlySerializedAs("navigationSystemManager")]
+    [SerializeField]
     private NavMeshService navMeshService;
     public static NavMeshService NavMeshService { get; private set; }
 
