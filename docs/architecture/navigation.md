@@ -7,6 +7,8 @@ code:
     [
         Assets/Scripts/Monobehaviour/NavMeshService.cs,
         Assets/Scripts/Monobehaviour/DefaultPathFinder.cs,
+        Assets/Scripts/Navigation/PathQueryPool.cs,
+        Assets/Scripts/Navigation/IPathSearchAgent.cs,
         Assets/Scripts/Interface/Service/IPathFinder.cs,
         Assets/Scripts/System/MovementCommandProcessingSystem.cs,
         Assets/Scripts/System/PathFindingSystem.cs,
@@ -44,7 +46,10 @@ related: [DES-unit-movement, ARCH-ecs-world, ARCH-commands-events]
   start, and rebuilds the whole mesh in `Update` when marked dirty. `PhysicSyncSystem` marks it dirty
   when it adds a collider to a newly placed building.
 - `DefaultPathFinder` implements `IPathFinder` with a pool of 4 agents and a first-in, first-out queue.
-  Each `Update` it collects finished agents and assigns waiting queries. A complete path returns its
+  It is a thin Unity bridge: it creates the NavMesh agents and forwards every call to `PathQueryPool`,
+  plain C# that keeps the queued, running and finished queries and lends agents through
+  `IPathSearchAgent`, so EditMode tests drive it with fake agents. Each `Update` the pool collects
+  finished agents and assigns waiting queries. A complete path returns its
   corners; a partial or invalid path, or one with no corners, is reported as unreachable. Cancelling
   works whether the query is queued, running or finished.
 - The caller creates the request ID; submitting does not return one.

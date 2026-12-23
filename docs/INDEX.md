@@ -76,4 +76,5 @@ Read this first; open only the files listed here.
 | Assets/Scripts/WorldState/WorldPhase.cs | ARCH-ecs-world, SPEC-world-loop |
 | Assets/Tests/Movement/MoveOrderTests.cs | SPEC-unit-movement |
 | Assets/Tests/Movement/PathFollowingFrameRateTests.cs | SPEC-unit-movement |
+| Assets/Tests/Movement/PathQueryPoolTests.cs | SPEC-unit-movement |
 | Assets/Tests/WorldLoop/WorldLoopTests.cs | SPEC-world-loop |

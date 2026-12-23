@@ -13,9 +13,11 @@ code:
         Assets/Scripts/System/PathFollowingSystem.cs,
         Assets/Scripts/System/MovementResolutionSystem.cs,
         Assets/Scripts/Monobehaviour/DefaultPathFinder.cs,
+        Assets/Scripts/Navigation/PathQueryPool.cs,
+        Assets/Scripts/Navigation/IPathSearchAgent.cs,
         Assets/Scripts/WorldState/World.cs,
     ]
-tests: [Assets/Tests/Movement/MoveOrderTests.cs, Assets/Tests/Movement/PathFollowingFrameRateTests.cs]
+tests: [Assets/Tests/Movement/MoveOrderTests.cs, Assets/Tests/Movement/PathFollowingFrameRateTests.cs, Assets/Tests/Movement/PathQueryPoolTests.cs]
 related: [DES-unit-movement, ARCH-navigation, ADR-004, ADR-009, SPEC-world-loop]
 ---
 
