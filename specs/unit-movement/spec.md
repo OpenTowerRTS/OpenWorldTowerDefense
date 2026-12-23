@@ -164,7 +164,7 @@ speed and path shape are left out, so walking and arriving (R-9 to R-12) are che
 | Date | Constants | Distinct states | Result |
 |---|---|---|---|
 | 2026-12-18 | 2 units, 1 building, 3 clicks | 402,905 | Pass. With the old-path bug injected (a new order keeps the previous path), INV-2 fails. |
-| 2026-12-22 | 2 units, 1 building, 3 clicks | 592,014 | Pass, with walking started from a found-path event one step after the path is read. With path results read before walking handles found paths, INV-2 fails. |
+| 2026-12-22 | 2 units, 1 building, 3 clicks | 592,014 | Pass, with walking starting up to one frame after the path is found. With a new order's result read before the earlier found path is dropped, INV-2 fails. |
 
 ## Open questions
 

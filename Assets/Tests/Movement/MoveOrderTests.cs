@@ -310,6 +310,7 @@ namespace Game.Tests.Movement
             Frame();
             AnswerLatest();
             Frame();
+            Frame();
 
             AssertHasNoOrder(_unit);
             Assert.That(Velocity(_unit), Is.EqualTo(Vector3.zero));
