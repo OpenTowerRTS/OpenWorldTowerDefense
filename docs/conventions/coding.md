@@ -25,7 +25,7 @@ tools cannot check. Add rules through the capture-rule skill.
 8. Avoid allocations (LINQ, closures, `new List`) in per-tick paths of systems.
 9. Keep each method's cyclomatic complexity at 10 or less; split a method that goes over. Measure with
    `python -m lizard Assets/Scripts -l csharp -C 10 -w` (the code-quality analyzers do not run on
-   Unity's generated project, so `dotnet format` cannot check this).
+   Unity's generated project, so `dotnet format` cannot check this). CI runs the same command.
 
 ## Comments
 

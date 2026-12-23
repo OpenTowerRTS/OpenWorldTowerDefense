@@ -56,6 +56,26 @@ jobs:
             - name: Run dotnet format
               run: dotnet format Game.Runtime.csproj --verify-no-changes
 
+    complexity:
+        needs: [changes]
+        if: needs.changes.outputs.exists != 'false'
+        name: Cyclomatic complexity check
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v4
+              with:
+                  sparse-checkout: |
+                      Assets/Scripts
+            - name: Setup Python
+              uses: actions/setup-python@v5
+              with:
+                  python-version: "3.12"
+            - name: Install lizard
+              run: pip install lizard==1.26.2
+            - name: Fail on methods over complexity 10
+              run: python -m lizard Assets/Scripts -l csharp -C 10 -w
+
     test:
         needs: [changes]
         if: needs.changes.outputs.exists != 'false'
