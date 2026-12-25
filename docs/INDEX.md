@@ -63,16 +63,38 @@ Read this first; open only the files listed here.
 
 | File | Documents |
 |---|---|
+| Assets/Scripts/Command/MoveCommand.cs | SPEC-unit-movement |
+| Assets/Scripts/Event/PathFoundEvent.cs | ARCH-navigation, SPEC-unit-movement |
 | Assets/Scripts/Game.Runtime.asmdef | ARCH-unity-integration |
+| Assets/Scripts/Input/PlayerInputHandler.cs | DES-building-placement, DES-camera, DES-unit-movement, DES-unit-selection, SPEC-unit-movement |
+| Assets/Scripts/Input/PlayerSelection.cs | DES-unit-selection |
 | Assets/Scripts/Interface/Component/IComponentAuthor.cs | ARCH-unity-integration |
+| Assets/Scripts/Interface/Service/IPathFinder.cs | ARCH-navigation |
 | Assets/Scripts/Interface/System/IGameSystem.cs | ARCH-ecs-world |
+| Assets/Scripts/Interface/System/IPathRequests.cs | ARCH-navigation, SPEC-unit-movement |
+| Assets/Scripts/Interface/System/IWalker.cs | ARCH-navigation, SPEC-unit-movement |
+| Assets/Scripts/Monobehaviour/BuildingService.cs | DES-building-placement |
+| Assets/Scripts/Monobehaviour/DefaultPathFinder.cs | ARCH-navigation, SPEC-unit-movement |
 | Assets/Scripts/Monobehaviour/EntityView.cs | ARCH-unity-integration |
+| Assets/Scripts/Monobehaviour/NavMeshService.cs | ARCH-navigation |
+| Assets/Scripts/Navigation/IPathSearchAgent.cs | ARCH-navigation, SPEC-unit-movement |
+| Assets/Scripts/Navigation/PathQueryPool.cs | ARCH-navigation, SPEC-unit-movement |
+| Assets/Scripts/System/BuildlingSystem.cs | DES-building-placement |
+| Assets/Scripts/System/CameraSystem.cs | DES-camera |
 | Assets/Scripts/System/HealthUISystem.cs | ARCH-unity-integration |
-| Assets/Scripts/System/PhysicSyncSystem.cs | ARCH-unity-integration |
-| Assets/Scripts/WorldState/CommandBuffer.cs | SPEC-world-loop |
-| Assets/Scripts/WorldState/EventBuffer.cs | SPEC-world-loop |
+| Assets/Scripts/System/HighlightSystem.cs | DES-unit-selection |
+| Assets/Scripts/System/MovementCommandProcessingSystem.cs | ARCH-navigation, DES-unit-movement, SPEC-unit-movement |
+| Assets/Scripts/System/MovementResolutionSystem.cs | ARCH-navigation, SPEC-unit-movement |
+| Assets/Scripts/System/PathFindingSystem.cs | ARCH-navigation, SPEC-unit-movement |
+| Assets/Scripts/System/PathFollowingSystem.cs | ARCH-navigation, SPEC-unit-movement |
+| Assets/Scripts/System/PhysicSyncSystem.cs | ARCH-navigation, ARCH-unity-integration |
+| Assets/Scripts/System/SelectSystem.cs | DES-unit-selection |
+| Assets/Scripts/UI/IconsScrollView.cs | DES-building-placement |
+| Assets/Scripts/WorldState/CommandBuffer.cs | ARCH-commands-events, SPEC-world-loop |
+| Assets/Scripts/WorldState/EventBuffer.cs | ARCH-commands-events, SPEC-world-loop |
+| Assets/Scripts/WorldState/EventBus.cs | ARCH-commands-events |
 | Assets/Scripts/WorldState/GameBootstrap.cs | ARCH-ecs-world, SPEC-world-loop |
-| Assets/Scripts/WorldState/World.cs | ARCH-ecs-world, SPEC-world-loop |
+| Assets/Scripts/WorldState/World.cs | ARCH-commands-events, ARCH-ecs-world, SPEC-unit-movement, SPEC-world-loop |
 | Assets/Scripts/WorldState/WorldPhase.cs | ARCH-ecs-world, SPEC-world-loop |
 | Assets/Tests/Movement/MoveOrderTests.cs | SPEC-unit-movement |
 | Assets/Tests/Movement/PathFollowingFrameRateTests.cs | SPEC-unit-movement |
