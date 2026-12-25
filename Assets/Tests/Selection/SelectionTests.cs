@@ -100,6 +100,44 @@ namespace Game.Tests.Selection
             Assert.That(_selection.Selected, Is.Empty);
         }
 
+        // Spec: SPEC-unit-selection INV-1
+        [Test]
+        public void INV1_RemovingTheSelectedEntityEmptiesTheSelectionAtOnce()
+        {
+            Click(_a);
+            RunFrames(1);
+
+            _world.UnregisterEntity(_a);
+
+            Assert.That(_selection.Selected, Is.Empty);
+        }
+
+        // Spec: SPEC-unit-selection INV-1
+        [Test]
+        public void INV1_RemovingAnotherEntityKeepsTheSelection()
+        {
+            Click(_a);
+            RunFrames(1);
+
+            _world.UnregisterEntity(_b);
+
+            Assert.That(_selection.Selected, Is.EqualTo(new[] { _a }));
+        }
+
+        // Spec: SPEC-unit-selection R-1
+        [Test]
+        public void R1_ClickedEntityRemovedBeforeTheClickTakesEffectKeepsTheSelection()
+        {
+            Click(_a);
+            RunFrames(1);
+            Click(_b);
+
+            _world.UnregisterEntity(_b);
+            RunFrames(1);
+
+            Assert.That(_selection.Selected, Is.EqualTo(new[] { _a }));
+        }
+
         [Test]
         public void Highlight_EachClickHighlightsWhatWasSelectedThen()
         {

@@ -213,6 +213,8 @@ public sealed class World
         return entityId;
     }
 
+    public bool IsRegistered(EntityID entityId) => _registeredEntities.Contains(entityId);
+
     // Raised before the entity's components are removed, so listeners can still read them.
     public event Action<EntityID> EntityUnregistering;
 

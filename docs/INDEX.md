@@ -46,6 +46,7 @@ Read this first; open only the files listed here.
 | ID | Status | Tier | Path | Summary |
 |---|---|---|---|---|
 | SPEC-unit-movement | verified | 2 | specs/unit-movement/spec.md | How a move order reaches units, replaces the current order at once, waits for its path, and how a unit walks the path and stops. |
+| SPEC-unit-selection | draft | 0 | specs/unit-selection/spec.md | What happens to the player's selection when an entity is removed from the World. |
 | SPEC-world-loop | verified | 0 | specs/world-loop/spec.md | The World's update loop: which phases run on which clock, when commands and events are read, and that each is read in exactly one frame. |
 
 ## Convention
@@ -67,7 +68,7 @@ Read this first; open only the files listed here.
 | Assets/Scripts/Event/PathFoundEvent.cs | ARCH-navigation, SPEC-unit-movement |
 | Assets/Scripts/Game.Runtime.asmdef | ARCH-unity-integration |
 | Assets/Scripts/Input/PlayerInputHandler.cs | DES-building-placement, DES-camera, DES-unit-movement, DES-unit-selection, SPEC-unit-movement |
-| Assets/Scripts/Input/PlayerSelection.cs | DES-unit-selection |
+| Assets/Scripts/Input/PlayerSelection.cs | DES-unit-selection, SPEC-unit-selection |
 | Assets/Scripts/Interface/Component/IComponentAuthor.cs | ARCH-unity-integration |
 | Assets/Scripts/Interface/Service/IPathFinder.cs | ARCH-navigation |
 | Assets/Scripts/Interface/System/IGameSystem.cs | ARCH-ecs-world |
@@ -88,15 +89,16 @@ Read this first; open only the files listed here.
 | Assets/Scripts/System/PathFindingSystem.cs | ARCH-navigation, SPEC-unit-movement |
 | Assets/Scripts/System/PathFollowingSystem.cs | ARCH-navigation, SPEC-unit-movement |
 | Assets/Scripts/System/PhysicSyncSystem.cs | ARCH-navigation, ARCH-unity-integration |
-| Assets/Scripts/System/SelectSystem.cs | DES-unit-selection |
+| Assets/Scripts/System/SelectSystem.cs | DES-unit-selection, SPEC-unit-selection |
 | Assets/Scripts/UI/IconsScrollView.cs | DES-building-placement |
 | Assets/Scripts/WorldState/CommandBuffer.cs | ARCH-commands-events, SPEC-world-loop |
 | Assets/Scripts/WorldState/EventBuffer.cs | ARCH-commands-events, SPEC-world-loop |
 | Assets/Scripts/WorldState/EventBus.cs | ARCH-commands-events |
 | Assets/Scripts/WorldState/GameBootstrap.cs | ARCH-ecs-world, SPEC-world-loop |
-| Assets/Scripts/WorldState/World.cs | ARCH-commands-events, ARCH-ecs-world, SPEC-unit-movement, SPEC-world-loop |
+| Assets/Scripts/WorldState/World.cs | ARCH-commands-events, ARCH-ecs-world, SPEC-unit-movement, SPEC-unit-selection, SPEC-world-loop |
 | Assets/Scripts/WorldState/WorldPhase.cs | ARCH-ecs-world, SPEC-world-loop |
 | Assets/Tests/Movement/MoveOrderTests.cs | SPEC-unit-movement |
 | Assets/Tests/Movement/PathFollowingFrameRateTests.cs | SPEC-unit-movement |
 | Assets/Tests/Movement/PathQueryPoolTests.cs | SPEC-unit-movement |
+| Assets/Tests/Selection/SelectionTests.cs | SPEC-unit-selection |
 | Assets/Tests/WorldLoop/WorldLoopTests.cs | SPEC-world-loop |

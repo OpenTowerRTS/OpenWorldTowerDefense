@@ -16,6 +16,8 @@ namespace Game.PlayerControl
             _selected.Add(entity);
         }
 
+        public void Remove(EntityID entity) => _selected.Remove(entity);
+
         public void Clear() => _selected.Clear();
     }
 }
