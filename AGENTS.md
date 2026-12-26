@@ -38,6 +38,8 @@ Full loop and "done" criteria: `docs/conventions/workflow.md`.
 
 - No gameplay behaviour change without a spec. If code and spec disagree, stop and ask; never silently pick one.
 - Tests are written from the spec before the code, and named after the rule ID they check.
+- Before coding a change that adds a component field, a helper file, or something new for a system to know
+  about, show the human the approach in five lines or less, with one simpler option (`workflow.md`, Design checks).
 - Never edit a test or a spec just to make failing code pass.
 - Every change that touches code, a spec or a doc ends with the **doc-sync** skill (`.agents/skills/doc-sync`).
 - When something fails in a way a rule would have prevented, use the **capture-rule** skill.
