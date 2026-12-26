@@ -98,6 +98,7 @@ Read this first; open only the files listed here.
 | Assets/Scripts/WorldState/World.cs | ARCH-commands-events, ARCH-ecs-world, SPEC-unit-movement, SPEC-unit-selection, SPEC-world-loop |
 | Assets/Scripts/WorldState/WorldPhase.cs | ARCH-ecs-world, SPEC-world-loop |
 | Assets/Tests/Movement/MoveOrderTests.cs | SPEC-unit-movement |
+| Assets/Tests/Movement/NavMeshPathFinderTests.cs | SPEC-unit-movement |
 | Assets/Tests/Movement/PathFollowingFrameRateTests.cs | SPEC-unit-movement |
 | Assets/Tests/Movement/PathQueryPoolTests.cs | SPEC-unit-movement |
 | Assets/Tests/Selection/SelectionTests.cs | SPEC-unit-selection |

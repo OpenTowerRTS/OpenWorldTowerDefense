@@ -40,17 +40,20 @@ public class DefaultPathFinder : MonoBehaviour, IPathFinder
     private sealed class NavMeshSearchAgent : IPathSearchAgent
     {
         private readonly NavMeshAgent agent;
+        private bool searchAccepted;
 
         public NavMeshSearchAgent(NavMeshAgent agent) => this.agent = agent;
 
         public bool IsSearching => agent.pathPending;
 
-        public Vector3[] Result => ToPathResult(agent.pathStatus, agent.path.corners);
+        // Spec: SPEC-unit-movement R-7 R-8
+        // After refusing a destination, the agent still reports a complete path: the point it stands on.
+        public Vector3[] Result => searchAccepted ? ToPathResult(agent.pathStatus, agent.path.corners) : null;
 
         public void StartSearch(Vector3 start, Vector3 end)
         {
             agent.Warp(new Vector3(start.x, start.y, 0));
-            agent.SetDestination(new Vector3(end.x, end.y, 0));
+            searchAccepted = agent.SetDestination(new Vector3(end.x, end.y, 0));
         }
 
         public void StopSearch() => agent.ResetPath();

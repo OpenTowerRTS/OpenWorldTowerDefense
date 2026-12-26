@@ -20,7 +20,7 @@ code:
         Assets/Scripts/Navigation/IPathSearchAgent.cs,
         Assets/Scripts/WorldState/World.cs,
     ]
-tests: [Assets/Tests/Movement/MoveOrderTests.cs, Assets/Tests/Movement/PathFollowingFrameRateTests.cs, Assets/Tests/Movement/PathQueryPoolTests.cs]
+tests: [Assets/Tests/Movement/MoveOrderTests.cs, Assets/Tests/Movement/PathFollowingFrameRateTests.cs, Assets/Tests/Movement/PathQueryPoolTests.cs, Assets/Tests/Movement/NavMeshPathFinderTests.cs]
 related: [DES-unit-movement, ARCH-navigation, ADR-004, ADR-009, SPEC-world-loop]
 ---
 

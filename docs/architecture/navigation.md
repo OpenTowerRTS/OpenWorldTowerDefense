@@ -53,7 +53,8 @@ related: [DES-unit-movement, ARCH-ecs-world, ARCH-commands-events]
   plain C# that keeps the queued, running and finished queries and lends agents through
   `IPathSearchAgent`, so EditMode tests drive it with fake agents. Each `Update` the pool collects
   finished agents and assigns waiting queries. A complete path returns its
-  corners; a partial or invalid path, or one with no corners, is reported as unreachable. Cancelling
+  corners; a partial or invalid path, one with no corners, or a destination the
+  NavMesh agent refuses (such as a point inside an obstacle) is reported as unreachable. Cancelling
   works whether the query is queued, running or finished.
 - The caller creates the request ID; submitting does not return one.
 - ECS side:
