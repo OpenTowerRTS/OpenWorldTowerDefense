@@ -46,6 +46,8 @@ Good: `// Iterate backwards: removal swaps the last entity into this slot.`
 - **Build small, then combine.** Write small components and utilities that do one thing, then build
   bigger utilities by combining them, so the small pieces can be reused. Prefer composition to inheritance.
 - Keep ownership and lifecycle explicit. The World is not a service locator.
+- The system that sets a value also decides its limits; the system that applies it only follows them.
+  For example, path following decides which point a unit must not pass, and physics sync only stops there.
 - Do not force pure ECS where a Unity facility fits better.
 - No registry or bootstrap scanning every tick.
 - State is represented by adding and removing components (ADR-004, components represent state).
