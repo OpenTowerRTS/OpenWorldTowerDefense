@@ -88,7 +88,7 @@ Read this first; open only the files listed here.
 | Assets/Scripts/System/MovementResolutionSystem.cs | ARCH-navigation, SPEC-unit-movement |
 | Assets/Scripts/System/PathFindingSystem.cs | ARCH-navigation, SPEC-unit-movement |
 | Assets/Scripts/System/PathFollowingSystem.cs | ARCH-navigation, SPEC-unit-movement |
-| Assets/Scripts/System/PhysicSyncSystem.cs | ARCH-navigation, ARCH-unity-integration |
+| Assets/Scripts/System/PhysicSyncSystem.cs | ARCH-navigation, ARCH-unity-integration, SPEC-unit-movement |
 | Assets/Scripts/System/SelectSystem.cs | DES-unit-selection, SPEC-unit-selection |
 | Assets/Scripts/UI/IconsScrollView.cs | DES-building-placement |
 | Assets/Scripts/WorldState/CommandBuffer.cs | ARCH-commands-events, SPEC-world-loop |
@@ -97,6 +97,7 @@ Read this first; open only the files listed here.
 | Assets/Scripts/WorldState/GameBootstrap.cs | ARCH-ecs-world, SPEC-world-loop |
 | Assets/Scripts/WorldState/World.cs | ARCH-commands-events, ARCH-ecs-world, SPEC-unit-movement, SPEC-unit-selection, SPEC-world-loop |
 | Assets/Scripts/WorldState/WorldPhase.cs | ARCH-ecs-world, SPEC-world-loop |
+| Assets/Tests/Movement/ArrivalTests.cs | SPEC-unit-movement |
 | Assets/Tests/Movement/MoveOrderTests.cs | SPEC-unit-movement |
 | Assets/Tests/Movement/NavMeshPathFinderTests.cs | SPEC-unit-movement |
 | Assets/Tests/Movement/PathFollowingFrameRateTests.cs | SPEC-unit-movement |

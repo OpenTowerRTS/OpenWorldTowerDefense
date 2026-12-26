@@ -473,7 +473,7 @@ namespace Game.Tests.Movement
         {
             AssertHasNoOrder(unit);
             Assert.That(Velocity(unit), Is.EqualTo(Vector3.zero));
-            Assert.That(Vector2.Distance(Position(unit), destination), Is.LessThan(0.2f));
+            Assert.That(Vector2.Distance(Position(unit), destination), Is.LessThan(ArrivalRadius));
         }
 
         private bool IsWalking(EntityID unit) => Has<MovementTargetComponent>(unit) && Has<PathComponent>(unit);

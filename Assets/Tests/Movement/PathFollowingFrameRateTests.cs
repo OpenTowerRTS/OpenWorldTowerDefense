@@ -59,7 +59,7 @@ namespace Game.Tests.Movement
         private void AssertArrivedAndStopped()
         {
             Assert.That(_world.TryGetComponentFromEntity(_entity, out MovementTargetComponent _), Is.False, "still has a movement target");
-            Assert.That(Vector3.Distance(_unit.transform.position, Target), Is.LessThan(0.2f));
+            Assert.That(Vector3.Distance(_unit.transform.position, Target), Is.LessThan(0.1f));
             Assert.That(_world.GetComponentFromEntity<MovementComponent>(_entity).CurrSpeed, Is.EqualTo(Vector3.zero));
         }
 
@@ -95,7 +95,7 @@ namespace Game.Tests.Movement
                 closestToCorner = Mathf.Min(closestToCorner, Vector2.Distance(_unit.transform.position, corner)));
 
             Assert.That(closestToCorner, Is.LessThan(0.15f), "cut the corner");
-            Assert.That(Vector2.Distance(_unit.transform.position, end), Is.LessThan(0.2f));
+            Assert.That(Vector2.Distance(_unit.transform.position, end), Is.LessThan(0.1f));
         }
 
         // The navigation mesh returns points at a small depth (z) while units sit at z = 0, and 2D physics
