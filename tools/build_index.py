@@ -37,13 +37,23 @@ def parse_header(path: Path) -> dict | None:
     if not lines or lines[0].strip() != "---":
         return None
     header: dict = {}
-    for line in lines[1:]:
+    i = 1
+    while i < len(lines):
+        line = lines[i]
+        i += 1
         if line.strip() == "---":
             return header
         if ":" not in line or line.lstrip().startswith("#"):
             continue
         key, _, value = line.partition(":")
         value = value.strip()
+        # A list may start on the next line and span several lines, up to the closing bracket.
+        if not value and i < len(lines) and lines[i].strip().startswith("["):
+            value = lines[i].strip()
+            i += 1
+        while value.startswith("[") and "]" not in value and i < len(lines) and lines[i].strip() != "---":
+            value += " " + lines[i].strip()
+            i += 1
         if value.startswith("[") and value.endswith("]"):
             header[key.strip()] = [v.strip().strip("'\"") for v in value[1:-1].split(",") if v.strip()]
         else:
