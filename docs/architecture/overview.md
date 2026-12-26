@@ -29,7 +29,7 @@ Move order, as an example:
 3. `PathFindingSystem` (`Update`) picks up the finished path and reports it as a `PathFoundEvent`;
    on the next frame `MovementResolutionSystem` gives the unit its movement target and path.
 4. `PathFollowingSystem` and `MovementResolutionSystem` (`Update`) set the unit's velocity and stop it on arrival.
-5. `PhysicSyncSystem` (`FixedUpdate`) copies the velocity to the unit's `Rigidbody2D`, and Unity physics moves it.
+5. `PhysicSyncSystem` (`FixedUpdate`) copies the velocity to the unit's `Rigidbody2D`, slowing a step that would pass the next point of its path, and Unity physics moves it.
 
 ## How to read the architecture pages
 

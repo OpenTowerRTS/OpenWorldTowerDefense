@@ -72,8 +72,10 @@ related: [DES-unit-movement, ARCH-ecs-world, ARCH-commands-events]
     3. `PathFindingSystem` owns the path request. A request replaces any earlier one for the unit and
        submits the query. Each `Update` it drops finished requests and emits a `PathFoundEvent` for a
        usable path only. It also cancels the query of a unit being removed.
-    4. `PathFollowingSystem`: points the velocity at the next waypoint.
-    5. `PhysicSyncSystem`: copies velocity to `Rigidbody2D.linearVelocity`.
+    4. `PathFollowingSystem`: points the velocity at the next waypoint, and sets that waypoint as the
+       point the unit must not move past.
+    5. `PhysicSyncSystem`: copies velocity to `Rigidbody2D.linearVelocity`, limited so that a physics
+       step ends on that point rather than beyond it. It only reads `MovementComponent`.
 
 ## Gaps
 

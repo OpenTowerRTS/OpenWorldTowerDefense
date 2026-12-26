@@ -30,8 +30,8 @@ related: [ARCH-ecs-world, ARCH-navigation]
 
 - `EntityView` registers its object with the World; `Author/*Author.cs` scripts add components.
 - **Movement authority:** ECS systems compute velocity; `PhysicSyncSystem` writes it to
-  `Rigidbody2D.linearVelocity`; Unity physics moves the object; systems read `transform.position` back
-  for distance checks. So Unity holds position, and ECS holds velocity and targets.
+  `Rigidbody2D.linearVelocity`, limited so the unit does not pass the point set with it; Unity physics
+  moves the object; systems read `transform.position` back for distance checks. So Unity holds position, and ECS holds velocity and targets.
 - `HealthUISystem` reads health components and updates each object's health bar: presentation reads ECS,
   never the other way round.
 - `PlayerInputHandler` and `BuildingService` are `MonoBehaviour`s; `BuildingSystem` switches the

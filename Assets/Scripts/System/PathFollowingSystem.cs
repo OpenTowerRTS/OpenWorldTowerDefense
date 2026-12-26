@@ -33,25 +33,19 @@ public class PathFollowingSystem : IGameSystem, IUpdatableSystem
             {
                 // Move forward if are at the way point
                 ref MovementComponent movementComponent = ref _world.GetComponentFromEntity<MovementComponent>(entityId);
-                if (pathComponent.ShouldAdvanceNextFrame)
-                {
-                    pathComponent.ShouldAdvanceNextFrame = false;
-                    currIndex += 1;
-                    pathComponent.CurrentPathIndex += 1;
-                }
-
                 if (currIndex < pathLength && HasReachedOrPassed(entityObject.transform.position, pathComponent.PathPoints, currIndex))
                 {
-                    pathComponent.ShouldAdvanceNextFrame = false;
                     currIndex += 1;
                     pathComponent.CurrentPathIndex += 1;
                 }
 
                 if (currIndex < pathLength)
                 {
-                    Vector2 toWaypoint = (Vector2)pathComponent.PathPoints[currIndex] - (Vector2)entityObject.transform.position;
+                    Vector2 waypoint = pathComponent.PathPoints[currIndex];
+                    Vector2 toWaypoint = waypoint - (Vector2)entityObject.transform.position;
                     movementComponent.CurrSpeed = toWaypoint.normalized * movementComponent.MaxSpeed;
-                    pathComponent.ShouldAdvanceNextFrame = movementComponent.MaxSpeed * deltaTime > toWaypoint.magnitude;
+                    // Spec: SPEC-unit-movement R-9 R-14
+                    movementComponent.DoNotMovePast = waypoint;
                 }
 
             }
@@ -60,9 +54,8 @@ public class PathFollowingSystem : IGameSystem, IUpdatableSystem
 
     private const float ReachedDistance = 0.001f;
 
-    // Physics moves the unit only on physics ticks, which at high frame rates are many frames apart, so
-    // a unit can step past its waypoint between two checks. Being at or beyond the waypoint along its leg
-    // means it was passed. The leg, not the velocity, decides: velocity can still point at an earlier
+    // A collision can push a unit past its waypoint. Being at or beyond the waypoint along its path segment
+    // means it was passed. The segment, not the velocity, decides: velocity can still point at an earlier
     // waypoint, and on a sharp turn that would skip this one.
     // Only x and y count: path points sit at the navigation mesh's depth and 2D physics never moves in z.
     private static bool HasReachedOrPassed(Vector2 position, Vector3[] path, int index)
@@ -74,12 +67,12 @@ public class PathFollowingSystem : IGameSystem, IUpdatableSystem
             return true;
         }
 
-        Vector2 legDirection = LegDirection(path, index);
-        return legDirection != Vector2.zero && Vector2.Dot(toWaypoint, legDirection) <= 0f;
+        Vector2 segmentDirection = SegmentDirection(path, index);
+        return segmentDirection != Vector2.zero && Vector2.Dot(toWaypoint, segmentDirection) <= 0f;
     }
 
-    // The leg ending at this waypoint; for the first point, the leg leaving it, since the path starts there.
-    private static Vector2 LegDirection(Vector3[] path, int index)
+    // The segment ending at this waypoint; for the first point, the segment leaving it, since the path starts there.
+    private static Vector2 SegmentDirection(Vector3[] path, int index)
     {
         if (index > 0)
         {

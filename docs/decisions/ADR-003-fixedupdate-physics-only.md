@@ -40,7 +40,8 @@ the owning system (ADR-004), not the buffers.
 
 ## Consequences
 
-- The physics sync step is the only system left on `FixedUpdate`; it applies the latest velocity.
+- The physics sync step is the only system left on `FixedUpdate`; it applies the latest velocity,
+  limited so that a unit does not pass the point that movement logic set with it.
 - Command and event buffers can swap on `Update` alone. Their once-only guarantee is re-specified for
   the new timing; the planned TLA+ model of the cross-clock race may shrink or no longer be needed.
 - The phase list in the ECS world architecture page is updated when the work lands.

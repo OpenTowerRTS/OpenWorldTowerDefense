@@ -20,11 +20,11 @@ public class PhysicSyncSystem : IGameSystem, IFixedUpdatableSystem
     public void Shutdown() => Debug.Log("PhysicSyncSystem shutdown");
     public void FixedUpdate(float fixedDeltaTime)
     {
-        SyncVelocities();
+        SyncVelocities(fixedDeltaTime);
         ApplyColliderRequests();
     }
 
-    private void SyncVelocities()
+    private void SyncVelocities(float fixedDeltaTime)
     {
         // Only object that is movable (aka have MovementComponent) need to sync with Unity RigidBody
         IEnumerable<EntityID> entities = _world.GetEntitiesWithComponent<MovementComponent>();
@@ -33,10 +33,17 @@ public class PhysicSyncSystem : IGameSystem, IFixedUpdatableSystem
         {
             if (_world.GetEntityObject(entityId, out GameObject entityObject) && entityObject.TryGetComponent(out Rigidbody2D rb) && _world.TryGetComponentFromEntity(entityId, out MovementComponent movementComponent))
             {
-                rb.linearVelocity = new Vector2(movementComponent.CurrSpeed.x, movementComponent.CurrSpeed.y);
+                rb.linearVelocity = LimitVelocity(rb.position, movementComponent.CurrSpeed, movementComponent.DoNotMovePast, fixedDeltaTime);
             }
         }
     }
+
+    // Spec: SPEC-unit-movement R-9 R-14
+    // Applied on every physics step, because a slow frame runs several steps with the same velocity.
+    private static Vector2 LimitVelocity(Vector2 position, Vector2 velocity, Vector2? doNotMovePast, float fixedDeltaTime)
+        => doNotMovePast is Vector2 limit
+            ? Vector2.ClampMagnitude(velocity, Vector2.Distance(position, limit) / fixedDeltaTime)
+            : velocity;
 
     private void ApplyColliderRequests()
     {

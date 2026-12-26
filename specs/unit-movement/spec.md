@@ -15,12 +15,13 @@ code:
         Assets/Scripts/System/PathFindingSystem.cs,
         Assets/Scripts/System/PathFollowingSystem.cs,
         Assets/Scripts/System/MovementResolutionSystem.cs,
+        Assets/Scripts/System/PhysicSyncSystem.cs,
         Assets/Scripts/Monobehaviour/DefaultPathFinder.cs,
         Assets/Scripts/Navigation/PathQueryPool.cs,
         Assets/Scripts/Navigation/IPathSearchAgent.cs,
         Assets/Scripts/WorldState/World.cs,
     ]
-tests: [Assets/Tests/Movement/MoveOrderTests.cs, Assets/Tests/Movement/PathFollowingFrameRateTests.cs, Assets/Tests/Movement/PathQueryPoolTests.cs, Assets/Tests/Movement/NavMeshPathFinderTests.cs]
+tests: [Assets/Tests/Movement/MoveOrderTests.cs, Assets/Tests/Movement/PathFollowingFrameRateTests.cs, Assets/Tests/Movement/PathQueryPoolTests.cs, Assets/Tests/Movement/NavMeshPathFinderTests.cs, Assets/Tests/Movement/ArrivalTests.cs]
 related: [DES-unit-movement, ARCH-navigation, ADR-004, ADR-009, SPEC-world-loop]
 ---
 
@@ -67,7 +68,9 @@ unreachable point, formations, re-routing around a newly placed building, feedba
 ### Walking and arriving
 
 - **R-9** A walking unit moves at its maximum speed toward the next point of its path. It reaches every
-  point in order and never cuts a corner, at any frame rate.
+  point in order, and never cuts a corner or moves itself past one, at any frame rate and also after a
+  single slow frame. For that, its last step to a point may be slower, and it may rest on the point
+  until the next frame.
 - **R-10** Only x and y count. The depth (z) of the destination and path points is ignored.
 - **R-11** The unit arrives when it is within its arrival radius of the destination, or once it has
   reached the last point of its path. It then stops and the order ends.
@@ -77,6 +80,12 @@ unreachable point, formations, re-routing around a newly placed building, feedba
 
 - **R-13** When a unit is removed, its order ends and its path search is cancelled. A path result that
   arrives for it afterwards is ignored and causes no error.
+
+### Coming to rest
+
+- **R-14** A unit never moves itself past the end of its path. It comes to rest within its arrival radius
+  of the destination, or of the last point of its path, at any frame rate and also after a single slow
+  frame.
 
 ## Invariants
 
@@ -129,12 +138,16 @@ Forbidden examples: a path with no movement target (the unit drifts), a movement
   longer waits.
 - **R-9**: Given a hairpin path, at 30, 60, 144 and 500 frames per second, the unit reaches the corner
   before turning back.
+- **R-9**: Given a unit about to reach a corner, when one frame takes much longer than the others, the
+  unit rests on the corner and turns on the next frame.
 - **R-10**: Given path points at a different depth than the unit, the unit still reaches the destination
   and stops.
 - **R-11**: Given a unit already within its arrival radius of the destination, when the path is found,
   it stops at once and the order ends as arrived.
 - **R-13, INV-5**: Given a unit whose path search is running, when the unit is removed and the result
   arrives later, no error occurs and nothing moves.
+- **R-14**: Given a unit about to arrive, when one frame takes much longer than the others, the unit
+  still stops within its arrival radius of the destination, neither short of it nor past it.
 
 ## Model (tier 2 only)
 
@@ -156,7 +169,7 @@ Forbidden examples: a path with no movement target (the unit drifts), a movement
 | `INV-5` | invariant `INV_5_NothingForRemoved` |
 
 Abstractions: frames are left out (the world loop spec already bounds command delay); positions,
-speed and path shape are left out, so walking and arriving (R-9 to R-12) are checked by tests only.
+speed and path shape are left out, so walking and arriving (R-9 to R-12, R-14) are checked by tests only.
 "No error" (INV-5) is modelled as nothing being left for a removed unit to act on.
 
 ## Verification
@@ -165,6 +178,7 @@ speed and path shape are left out, so walking and arriving (R-9 to R-12) are che
 |---|---|---|---|
 | 2026-12-18 | 2 units, 1 building, 3 clicks | 402,905 | Pass. With the old-path bug injected (a new order keeps the previous path), INV-2 fails. |
 | 2026-12-22 | 2 units, 1 building, 3 clicks | 592,014 | Pass, with walking starting up to one frame after the path is found. With a new order's result read before the earlier found path is dropped, INV-2 fails. |
+| 2026-12-25 | 2 units, 1 building, 3 clicks | 592,014 | Pass. Model unchanged: not passing a path point (R-9, R-14) is about positions, which the model leaves out. |
 
 ## Open questions
 

@@ -23,7 +23,7 @@ public class MovementResolutionSystem : IGameSystem, IUpdatableSystem, IWalker
 
         ref MovementComponent movement = ref _world.GetComponentFromEntity<MovementComponent>(entity);
         movement.CurrSpeed = Vector3.zero;
-        movement.ShouldStopNextFrame = false;
+        movement.DoNotMovePast = null;
     }
 
     public void Update(float deltaTime)
@@ -49,12 +49,11 @@ public class MovementResolutionSystem : IGameSystem, IUpdatableSystem, IWalker
                 float dist = Vector2.Distance(entityObject.transform.position, movementTarget.TargetPosition);
                 ref MovementComponent movementComponent = ref _world.GetComponentFromEntity<MovementComponent>(entityId);
                 // Debug.Log($"MovementResolutionSystem: distance of entity {entityId}: {dist} with stop={movementComponent.ArrivalRadius}");
-                if (dist < movementComponent.ArrivalRadius || movementComponent.ShouldStopNextFrame ||
+                if (dist < movementComponent.ArrivalRadius ||
                     (_world.TryGetComponentFromEntity(entityId, out PathComponent pathComponent) && pathComponent.CurrentPathIndex == pathComponent.PathPoints.Length))
                 {
                     Stop(entityId);
                 }
-                movementComponent.ShouldStopNextFrame = movementComponent.CurrSpeed.magnitude * deltaTime > dist;
             }
         }
     }

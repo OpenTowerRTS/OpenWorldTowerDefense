@@ -7,13 +7,10 @@ public struct PathComponent : IComponent
     public int CurrentPathIndex { get; set; } // Index of the current target point in the path
     public int Version; // Version number to track updates to the path
 
-    public bool ShouldAdvanceNextFrame { get; set; } // Similar to MovementComponent, we need this to avoid overshooting
-
     public PathComponent(Vector3[] pathPoints, int version)
     {
         PathPoints = pathPoints;
         CurrentPathIndex = 0; // Start at the first point in the path
         Version = version;
-        ShouldAdvanceNextFrame = false;
     }
 }
