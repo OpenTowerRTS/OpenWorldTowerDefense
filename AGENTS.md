@@ -47,6 +47,7 @@ Full loop and "done" criteria: `docs/conventions/workflow.md`.
 | Task | Command |
 |---|---|
 | Lint (CI runs this) | `dotnet format Game.Runtime.csproj --verify-no-changes` |
+| Complexity check (CI runs this) | `python -m lizard Assets/Scripts -l csharp -C 10 -w` |
 | Rebuild doc index | `python tools/build_index.py` (CI-style check: `--check`) |
 | Model check a TLA+ spec | `python tools/tlc.py specs/<feature>/<Module>.tla` |
 | Link skills for Claude | `python tools/link_skills.py` |

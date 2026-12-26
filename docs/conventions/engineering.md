@@ -39,6 +39,8 @@ Runs on pull requests and the merge queue:
 - Docs: `python tools/build_index.py --check` on every run (docs, specs and index in sync).
 - When `Assets/` or the workflow changes:
   - Lint: `dotnet format Game.Runtime.csproj --verify-no-changes`.
+  - Complexity: `python -m lizard Assets/Scripts -l csharp -C 10 -w` fails on any method over
+    cyclomatic complexity 10 (coding rule 9).
   - EditMode and PlayMode tests (game-ci), with code coverage uploaded to Codecov.
 
 Git LFS is set up for images and other binary assets (`.gitattributes`).
